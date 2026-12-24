@@ -1,3 +1,5 @@
+<img width="2559" height="1279" alt="Screenshot 2026-12-24 123511" src="https://github.com/user-attachments/assets/b6c998df-4dc2-468e-9e54-a1f43a3ab6a4" />
+<img width="2559" height="1276" alt="Screenshot 2026-12-24 123531" src="https://github.com/user-attachments/assets/421de062-be30-4a83-adf2-27a18e441ea4" />
 # 🏴‍☠️ TPB Modern UI — Netflix-Style Redesign
 
 A complete visual and functional overhaul for **ThePirateBay**, built with **Tampermonkey** and **Stylus**. Transforms the classic table layout into a modern, fast, and clean streaming-style interface with automatic movie posters, quick filters, MediaInfo parsing, and full Bulgarian/English localization.
