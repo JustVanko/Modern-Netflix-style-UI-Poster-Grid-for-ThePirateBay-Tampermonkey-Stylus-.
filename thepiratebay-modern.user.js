@@ -871,152 +871,6 @@ function initQuickPreviewCard() {
 
 /* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
 
-function initSmartDates() {
-function getSettings() {
-            const cs = getComputedStyle(document.documentElement);
-            const enabled = cs.getPropertyValue('--tpb-dates').replace(/['"]/g, '').trim() !== '0';
-            const lang = cs.getPropertyValue('--tpb-lang').replace(/['"]/g, '').trim() === 'BG' ? 'BG' : 'EN';
-            return { enabled, lang };
-        }
-
-        function formatRelative(rawText, isBG) {
-            const clean = rawText.replace(/\u00a0/g, ' ').trim();
-            const now = new Date();
-            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-            const todayMatch = clean.match(/^(?:Today\s+)?(\d{1,2}:\d{2})$/i);
-            if (todayMatch) {
-                return {
-                    text: isBG ? `Днес, ${todayMatch[1]}` : `Today, ${todayMatch[1]}`,
-                    isFresh: true
-                };
-            }
-
-            const ydayMatch = clean.match(/^Y-day\s+(\d{1,2}:\d{2})$/i);
-            if (ydayMatch) {
-                return {
-                    text: isBG ? `Вчера, ${ydayMatch[1]}` : `Yesterday, ${ydayMatch[1]}`,
-                    isFresh: false
-                };
-            }
-
-            let targetDate = null;
-            let hasTime = false;
-
-            const isoMatch = clean.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}:\d{2}))?$/);
-            const mdMatch = clean.match(/^(\d{2})-(\d{2})\s+(\d{4}|\d{1,2}:\d{2})$/);
-
-            if (isoMatch) {
-                targetDate = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
-                hasTime = Boolean(isoMatch[4]);
-            } else if (mdMatch) {
-                if (mdMatch[3].includes(':')) {
-                    targetDate = new Date(now.getFullYear(), Number(mdMatch[1]) - 1, Number(mdMatch[2]));
-                    hasTime = true;
-                } else {
-                    targetDate = new Date(Number(mdMatch[3]), Number(mdMatch[1]) - 1, Number(mdMatch[2]));
-                }
-            }
-
-            if (!targetDate || isNaN(targetDate.getTime())) {
-                return { text: clean, isFresh: false };
-            }
-
-            const diffDays = Math.round((todayStart - targetDate) / 86400000);
-
-            if (diffDays === 0) {
-                return {
-                    text: isBG ? (hasTime ? `Днес, ${clean.split(' ')[1]}` : 'Днес') : (hasTime ? `Today, ${clean.split(' ')[1]}` : 'Today'),
-                    isFresh: true
-                };
-            }
-            if (diffDays === 1) {
-                return { text: isBG ? 'Вчера' : 'Yesterday', isFresh: false };
-            }
-            if (diffDays > 1 && diffDays < 30) {
-                return {
-                    text: isBG ? `Преди ${diffDays} дни` : `${diffDays} days ago`,
-                    isFresh: false
-                };
-            }
-            if (diffDays >= 30 && diffDays < 365) {
-                const months = Math.floor(diffDays / 30);
-                return {
-                    text: isBG ? (months === 1 ? 'Преди 1 месец' : `Преди ${months} месеца`) : (months === 1 ? '1 month ago' : `${months} months ago`),
-                    isFresh: false
-                };
-            }
-            if (diffDays >= 365) {
-                const years = Math.floor(diffDays / 365);
-                return {
-                    text: isBG ? (years === 1 ? 'Преди 1 година' : `Преди ${years} години`) : (years === 1 ? '1 year ago' : `${years} years ago`),
-                    isFresh: false
-                };
-            }
-
-            return { text: clean, isFresh: false };
-        }
-
-        function updateAllDates() {
-            const { enabled, lang } = getSettings();
-            const isBG = lang === 'BG';
-
-            const listCells = document.querySelectorAll('#torrents li.list-entry .item-uploaded');
-
-            const detailCells = [];
-            const uldEl = document.getElementById('uld');
-            if (uldEl) {
-                detailCells.push(uldEl);
-            } else {
-                document.querySelectorAll('#details dd, .col1 dd, dl dd').forEach((dd) => {
-                    const txt = (dd.dataset.origDate || dd.textContent).trim();
-                    if (/^(\d{4}-\d{2}-\d{2}|Today|Y-day|\d{2}-\d{2})/i.test(txt)) {
-                        detailCells.push(dd);
-                    }
-                });
-            }
-
-            const allCells = [...listCells, ...detailCells];
-
-            allCells.forEach((cell) => {
-                if (!cell.dataset.origDate) {
-                    cell.dataset.origDate = cell.textContent.trim();
-                }
-
-                const orig = cell.dataset.origDate;
-
-                if (!enabled) {
-                    if (cell.textContent !== orig) cell.textContent = orig;
-                    cell.classList.remove('tpb-fresh-date');
-                    cell.removeAttribute('title');
-                    return;
-                }
-
-                const formatted = formatRelative(orig, isBG);
-                if (cell.textContent !== formatted.text) {
-                    cell.textContent = formatted.text;
-                }
-                cell.title = orig;
-                cell.classList.toggle('tpb-fresh-date', formatted.isFresh);
-            });
-        }
-
-        updateAllDates();
-
-        new MutationObserver(() => updateAllDates())
-            .observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
-
-        const torrentsContainer = document.getElementById('torrents');
-        if (torrentsContainer) {
-            new MutationObserver(() => updateAllDates())
-                .observe(torrentsContainer, { childList: true, subtree: true });
-        }
-    }
-
-    initSmartDates();
-
-/* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
-
 function initVisitedTorrents() {
         const STORAGE_KEY = 'tpb_viewed_ids_v1';
 
@@ -2857,6 +2711,176 @@ function initTop100Deck() {
 
     initTop100Deck();
     setTimeout(initTop100Deck, 400);
+
+/* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
+
+(function initInteractiveFileTree() {
+    if (!location.pathname.includes('description')) return;
+
+    function buildTree() {
+        if (document.getElementById('tpb-tree-wrap')) return;
+
+        const fileListEl = document.querySelector('#filelist, .file-list, table#file-table, .tpb-files-list')
+            || Array.from(document.querySelectorAll('div, ul, table, pre')).find(el =>
+                el.id !== 'tpb-tree-wrap' &&
+                !el.closest('#tpb-tree-wrap') &&
+                el.innerText &&
+                /\.(mkv|mp4|avi|mp3|flac|zip|rar|iso|exe|srt|nfo)\b/i.test(el.innerText) &&
+                /\b\d+(?:[.,]\d+)?\s*(?:GiB|MiB|KiB|GB|MB|KB|B)\b/i.test(el.innerText) &&
+                el.offsetHeight > 30 && el.offsetHeight < 2500
+            );
+
+        if (!fileListEl) return;
+
+        function checkIsBg() {
+            const cssLang = getComputedStyle(document.documentElement)
+                .getPropertyValue('--tpb-lang').replace(/['"]/g, '').trim().toUpperCase();
+            return cssLang === 'BG' || (cssLang !== 'EN' && document.body.innerText.includes('Описание'));
+        }
+
+        const rawLines = fileListEl.innerText.split('\n').map(l => l.trim()).filter(Boolean);
+        const files = [];
+
+        for (let i = 0; i < rawLines.length; i++) {
+            const line = rawLines[i];
+            const sizeMatch = line.match(/(\d+(?:[.,]\d+)?\s*(?:GiB|MiB|KiB|GB|MB|KB|B))$/i);
+            if (sizeMatch && line.includes('.')) {
+                const size = sizeMatch[1];
+                const path = line.slice(0, line.lastIndexOf(size)).trim();
+                if (path) files.push({ path, size });
+            } else if (line.includes('.') && rawLines[i + 1] && /^(\d+(?:[.,]\d+)?\s*(?:GiB|MiB|KiB|GB|MB|KB|B))$/i.test(rawLines[i + 1])) {
+                files.push({ path: line, size: rawLines[i + 1] });
+                i++;
+            }
+        }
+
+        if (!files.length) return;
+
+        const root = { name: 'Root', folders: {}, files: [] };
+        files.forEach(f => {
+            const parts = f.path.split(/[\\/]/).filter(Boolean);
+            let current = root;
+            for (let i = 0; i < parts.length - 1; i++) {
+                const folderName = parts[i];
+                if (!current.folders[folderName]) {
+                    current.folders[folderName] = { name: folderName, folders: {}, files: [] };
+                }
+                current = current.folders[folderName];
+            }
+            current.files.push({ name: parts[parts.length - 1], size: f.size });
+        });
+
+        function getFileIcon(name) {
+            const ext = name.split('.').pop().toLowerCase();
+            if (['mkv', 'mp4', 'avi', 'mov', 'wmv', 'webm'].includes(ext)) return '🎬';
+            if (['srt', 'sub', 'ass', 'vtt', 'idx'].includes(ext)) return '💬';
+            if (['mp3', 'flac', 'wav', 'aac', 'ogg', 'm4a'].includes(ext)) return '🎵';
+            if (['zip', 'rar', '7z', 'iso'].includes(ext)) return '📦';
+            if (['nfo', 'txt', 'pdf', 'md'].includes(ext)) return '📄';
+            if (['jpg', 'jpeg', 'png', 'webp'].includes(ext)) return '🖼️';
+            if (['exe', 'msi', 'bat', 'cmd', 'scr'].includes(ext)) return '⚠️';
+            return '📄';
+        }
+
+        function countAllFiles(node) {
+            let total = node.files.length;
+            Object.values(node.folders).forEach(sub => { total += countAllFiles(sub); });
+            return total;
+        }
+
+        function renderNode(node, isRoot = false) {
+            const container = document.createElement('div');
+            if (!isRoot) container.className = 'tpb-tree-folder';
+
+            Object.values(node.folders).sort((a, b) => a.name.localeCompare(b.name)).forEach(sub => {
+                const folderEl = document.createElement('div');
+                folderEl.className = 'tpb-tree-folder-box tpb-tree-collapsed';
+                const total = countAllFiles(sub);
+
+                const titleEl = document.createElement('div');
+                titleEl.className = 'tpb-tree-folder-title';
+                titleEl.innerHTML = `<span class="tpb-tree-arrow">📁</span> <span class="tpb-tree-fname">${sub.name}</span> <span class="tpb-tree-fcount">(${total})</span>`;
+                titleEl.addEventListener('click', () => {
+                    const collapsed = folderEl.classList.toggle('tpb-tree-collapsed');
+                    titleEl.querySelector('.tpb-tree-arrow').textContent = collapsed ? '📁' : '📂';
+                });
+
+                const childrenEl = renderNode(sub, false);
+                childrenEl.classList.add('tpb-tree-children');
+
+                folderEl.appendChild(titleEl);
+                folderEl.appendChild(childrenEl);
+                container.appendChild(folderEl);
+            });
+
+            node.files.forEach(file => {
+                const fileEl = document.createElement('div');
+                fileEl.className = 'tpb-tree-file';
+                fileEl.dataset.name = file.name.toLowerCase();
+                fileEl.innerHTML = `
+                    <span class="tpb-tree-file-left">${getFileIcon(file.name)} <span>${file.name}</span></span>
+                    <span class="tpb-tree-size">${file.size}</span>
+                `;
+                container.appendChild(fileEl);
+            });
+
+            return container;
+        }
+
+        const isBg = checkIsBg();
+        const wrap = document.createElement('div');
+        wrap.id = 'tpb-tree-wrap';
+
+        const nfoCard = document.querySelector('#nfo, .nfo, .description-box, pre')?.closest('div') || fileListEl.previousElementSibling;
+        if (nfoCard && nfoCard.offsetWidth > 300) {
+            wrap.style.maxWidth = nfoCard.offsetWidth + 'px';
+        }
+
+        wrap.innerHTML = `
+            <div id="tpb-tree-header">
+                <div class="tpb-tree-title">🗂️ ${isBg ? `Файлова структура (${files.length})` : `File Structure (${files.length})`}</div>
+                <div class="tpb-tree-controls">
+                    <button type="button" id="tpb-tree-toggle-all">${isBg ? 'Разгъни' : 'Expand'}</button>
+                    <input type="text" id="tpb-tree-search" placeholder="${isBg ? '🔍 Търси файл...' : '🔍 Search file...'}">
+                </div>
+            </div>
+        `;
+        wrap.appendChild(renderNode(root, true));
+
+        fileListEl.style.display = 'none';
+        fileListEl.parentNode.insertBefore(wrap, fileListEl);
+
+        let allExpanded = false;
+        const toggleAllBtn = wrap.querySelector('#tpb-tree-toggle-all');
+        const folderBoxes = wrap.querySelectorAll('.tpb-tree-folder-box');
+        if (!folderBoxes.length) toggleAllBtn.style.display = 'none';
+
+        toggleAllBtn.addEventListener('click', () => {
+            allExpanded = !allExpanded;
+            folderBoxes.forEach(box => {
+                box.classList.toggle('tpb-tree-collapsed', !allExpanded);
+                const arrow = box.querySelector('.tpb-tree-arrow');
+                if (arrow) arrow.textContent = allExpanded ? '📂' : '📁';
+            });
+            toggleAllBtn.textContent = allExpanded
+                ? (isBg ? 'Сгъни' : 'Collapse')
+                : (isBg ? 'Разгъни' : 'Expand');
+        });
+
+        wrap.querySelector('#tpb-tree-search').addEventListener('input', (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            if (q) {
+                folderBoxes.forEach(box => box.classList.remove('tpb-tree-collapsed'));
+            }
+            wrap.querySelectorAll('.tpb-tree-file').forEach(el => {
+                el.style.display = !q || el.dataset.name.includes(q) ? 'flex' : 'none';
+            });
+        });
+    }
+
+    buildTree();
+    setTimeout(buildTree, 600);
+})();
 
 /* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
 
