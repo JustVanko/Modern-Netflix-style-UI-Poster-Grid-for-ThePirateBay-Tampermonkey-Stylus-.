@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           ThePirate Bay PREMIUM
 @namespace      ivan-marinov-piratebay
-@version        4.0
+@version        4.1
 @author         Ivan Milkov Marinov
 @preprocessor   stylus
 @description    The only PREMIUM theme so far with many variations.
@@ -27,8 +27,6 @@
 @var color leechers-color "Color of Leechers list\n𝚈𝚘𝚞 𝚌𝚊𝚗 𝚌𝚑𝚊𝚗𝚐𝚎 𝚝𝚑𝚎 𝚌𝚘𝚕𝚘𝚛 𝚙𝚊𝚕𝚎𝚝𝚝𝚎 𝚘𝚏 𝚝𝚑𝚎 𝗟𝗲𝗲𝗰𝗵𝗲𝗿𝘀 (𝗟𝗘) 𝚌𝚘𝚗𝚝𝚊𝚒𝚗𝚎𝚛 𝚊𝚌𝚌𝚘𝚛𝚍𝚒𝚗𝚐 𝚝𝚘 𝚢𝚘𝚞𝚛 𝚙𝚛𝚎𝚏𝚎𝚛𝚎𝚗𝚌𝚎𝚜.\n\n𝙲𝚘𝚕𝚘𝚛𝚜 𝚖𝚊𝚢 𝚟𝚊𝚛𝚢 𝚍𝚎𝚙𝚎𝚗𝚍𝚒𝚗𝚐 𝚘𝚗 𝚢𝚘𝚞𝚛 𝚖𝚘𝚗𝚒𝚝𝚘𝚛'𝚜 𝚌𝚊𝚕𝚒𝚋𝚛𝚊𝚝𝚒𝚘𝚗.\n\nhttps://ibb.co/dsMRMNL6" #dc3545
 
 @var select quick-preview "Quick Preview Card\n𝗕𝘆 𝗱𝗲𝗳𝗮𝘂𝗹𝘁 𝗶𝘀 𝗱𝗶𝘀𝗮𝗯𝗹𝗲𝗱.\nhttps://ibb.co/FqchLQtv\n\n𝚂𝚑𝚘𝚠𝚜 𝚊 𝚏𝚕𝚘𝚊𝚝𝚒𝚗𝚐 𝟹𝙳 𝚐𝚕𝚊𝚜𝚜 𝙱𝚎𝚗𝚝𝚘 𝚌𝚊𝚛𝚍 𝚠𝚒𝚝𝚑 𝚝𝚘𝚛𝚛𝚎𝚗𝚝 𝚍𝚎𝚝𝚊𝚒𝚕𝚜 𝚊𝚗𝚍 𝚊 𝚕𝚒𝚟𝚎 𝚑𝚊𝚛𝚍𝚠𝚊𝚛𝚎 𝚙𝚕𝚊𝚢𝚋𝚊𝚌𝚔 𝚊𝚗𝚊𝚕𝚢𝚣𝚎𝚛 𝚘𝚗 𝚑𝚘𝚟𝚎𝚛.\n\n𝗜𝗺𝗽𝗼𝗿𝘁𝗮𝗻𝘁 𝗻𝗼𝘁𝗲: 𝚃𝚑𝚒𝚜 𝚏𝚎𝚊𝚝𝚞𝚛𝚎 𝚕𝚘𝚌𝚊𝚕𝚕𝚢 𝚜𝚌𝚊𝚗𝚜 𝚢𝚘𝚞𝚛 𝚜𝚢𝚜𝚝𝚎𝚖'𝚜 𝚑𝚊𝚛𝚍𝚠𝚊𝚛𝚎 (𝙲𝙿𝚄 𝚌𝚘𝚛𝚎𝚜, 𝙶𝙿𝚄 𝚖𝚘𝚍𝚎𝚕 𝚟𝚒𝚊 𝚆𝚎𝚋𝙶𝙻, 𝚊𝚗𝚍 𝚁𝙰𝙼) 𝚊𝚗𝚍 𝚌𝚘𝚖𝚙𝚊𝚛𝚎𝚜 𝚒𝚝 𝚊𝚐𝚊𝚒𝚗𝚜𝚝 𝚝𝚑𝚎 𝚏𝚒𝚕𝚎'𝚜 𝚜𝚒𝚣𝚎, 𝚛𝚎𝚜𝚘𝚕𝚞𝚝𝚒𝚘𝚗 (𝟺𝙺/𝟷𝟶𝟾𝟶𝚙), 𝚊𝚗𝚍 𝚌𝚘𝚍𝚎𝚌 (𝙷.𝟸𝟼𝟻/𝙰𝚅𝟷/𝚁𝙴𝙼𝚄𝚇).\n\n• 𝗘𝗺𝗲𝗿𝗮𝗹𝗱 𝗚𝗿𝗲𝗲𝗻 (Low Load): 𝚈𝚘𝚞𝚛 𝚑𝚊𝚛𝚍𝚠𝚊𝚛𝚎 𝚌𝚊𝚗 𝚙𝚕𝚊𝚢 𝚝𝚑𝚎 𝚏𝚒𝚕𝚎 𝚜𝚖𝚘𝚘𝚝𝚑𝚕𝚢 𝚠𝚒𝚝𝚑𝚘𝚞𝚝 𝚎𝚏𝚏𝚘𝚛𝚝.\n• 𝗔𝗺𝗯𝗲𝗿 𝗢𝗿𝗮𝗻𝗴𝗲 (Moderate Load): 𝙽𝚘𝚝𝚒𝚌𝚎𝚊𝚋𝚕𝚎 𝚕𝚘𝚊𝚍 𝚏𝚘𝚛 𝚖𝚒𝚍-𝚛𝚊𝚗𝚐𝚎 𝚜𝚢𝚜𝚝𝚎𝚖𝚜.\n• 𝗥𝘂𝗯𝘆 𝗥𝗲𝗱 (Heavy Load): 𝙳𝚎𝚖𝚊𝚗𝚍𝚒𝚗𝚐 𝚏𝚒𝚕𝚎 𝚝𝚑𝚊𝚝 𝚖𝚊𝚢 𝚌𝚊𝚞𝚜𝚎 𝚜𝚝𝚞𝚝𝚝𝚎𝚛𝚒𝚗𝚐 𝚘𝚗 𝚘𝚕𝚍𝚎𝚛 𝚘𝚛 𝚠𝚎𝚊𝚔𝚎𝚛 𝚑𝚊𝚛𝚍𝚠𝚊𝚛𝚎.\n\n𝚃𝚑𝚎 𝚌𝚘𝚕𝚘𝚛𝚎𝚍 𝟹𝙳 𝚋𝚊𝚛 𝚒𝚗𝚜𝚒𝚍𝚎 𝚝𝚑𝚎 𝚝𝚒𝚝𝚕𝚎 𝚋𝚘𝚡 𝚟𝚒𝚜𝚞𝚊𝚕𝚕𝚢 𝚒𝚗𝚍𝚒𝚌𝚊𝚝𝚎𝚜 𝚝𝚑𝚎 𝚎𝚜𝚝𝚒𝚖𝚊𝚝𝚎𝚍 𝚙𝚕𝚊𝚢𝚋𝚊𝚌𝚔 𝚕𝚘𝚊𝚍 𝚙𝚎𝚛𝚌𝚎𝚗𝚝𝚊𝚐𝚎 𝚏𝚘𝚛 𝚢𝚘𝚞𝚛 𝚜𝚙𝚎𝚌𝚒𝚏𝚒𝚌 𝙿𝙲.\n𝙽𝚘𝚝𝚎 𝚝𝚑𝚊𝚝 𝚝𝚑𝚎 𝚑𝚊𝚛𝚍𝚠𝚊𝚛𝚎 𝚒𝚗𝚍𝚒𝚌𝚊𝚝𝚘𝚛 𝚠𝚘𝚛𝚔𝚜 𝚘𝚗𝚕𝚢 𝚏𝚘𝚛 𝚖𝚎𝚍𝚒𝚊 𝚏𝚒𝚕𝚎𝚜, 𝚗𝚘𝚝 𝚏𝚘𝚛 𝚙𝚛𝚘𝚐𝚛𝚊𝚖𝚜 𝚘𝚛 𝚐𝚊𝚖𝚎𝚜.\n\n𝙿𝚕𝚎𝚊𝚜𝚎 𝚗𝚘𝚝𝚎 𝚝𝚑𝚊𝚝 𝚝𝚑𝚒𝚜 𝚏𝚎𝚊𝚝𝚞𝚛𝚎 𝚊𝚙𝚙𝚕𝚒𝚎𝚜 𝚘𝚗𝚕𝚢 𝚝𝚘 𝚟𝚒𝚍𝚎𝚘 𝚏𝚒𝚕𝚎𝚜. 𝙵𝚘𝚛 𝚏𝚒𝚕𝚎𝚜 𝚜𝚞𝚌𝚑 𝚊𝚜 𝚙𝚛𝚘𝚐𝚛𝚊𝚖𝚜, 𝚐𝚊𝚖𝚎𝚜, 𝚘𝚛 𝚖𝚞𝚜𝚒𝚌, 𝚢𝚘𝚞 𝚠𝚒𝚕𝚕 𝚗𝚘𝚝 𝚜𝚎𝚎 𝚝𝚑𝚎 𝚕𝚘𝚊𝚍 𝚋𝚊𝚛." ["Disabled", "Enabled"]
-
-@var checkbox smart-dates "Smart Relative Time\n𝗕𝘆 𝗱𝗲𝗳𝗮𝘂𝗹𝘁 𝗶𝘀 𝗱𝗶𝘀𝗮𝗯𝗹𝗲𝗱.\nhttps://ibb.co/359f8q4n\n\n𝚁𝚎𝚙𝚕𝚊𝚌𝚎𝚜 𝚛𝚊𝚠 𝚞𝚙𝚕𝚘𝚊𝚍 𝚍𝚊𝚝𝚎𝚜 𝚠𝚒𝚝𝚑 𝚛𝚎𝚕𝚊𝚝𝚒𝚟𝚎 𝚝𝚒𝚖𝚎 (𝚎.𝚐., 𝚃𝚘𝚍𝚊𝚢, 𝚈𝚎𝚜𝚝𝚎𝚛𝚍𝚊𝚢, 𝟹 𝚍𝚊𝚢𝚜 𝚊𝚐𝚘).\n\n𝙿𝚕𝚎𝚊𝚜𝚎 𝚗𝚘𝚝𝚎 𝚝𝚑𝚊𝚝 𝚊 𝚙𝚊𝚐𝚎 𝗿𝗲𝗳𝗿𝗲𝘀𝗵 𝚒𝚜 𝚛𝚎𝚚𝚞𝚒𝚛𝚎𝚍 𝚠𝚑𝚎𝚗𝚎𝚟𝚎𝚛 𝚝𝚑𝚎 𝚏𝚞𝚗𝚌𝚝𝚒𝚘𝚗 𝚒𝚜 𝚝𝚘𝚐𝚐𝚕𝚎𝚍 𝚏𝚛𝚘𝚖 𝚘𝚏𝚏 𝚝𝚘 𝚘𝚗." 0
 
 @var checkbox mark-visited "Viewed Torrents Badge\n𝗕𝘆 𝗱𝗲𝗳𝗮𝘂𝗹𝘁 𝗶𝘀 𝗲𝗻𝗮𝗯𝗹𝗲𝗱.\nhttps://ibb.co/B2YT0k0h\nhttps://ibb.co/Zp1TyBg5\n\nMarks previously opened torrents with a subtle 'Viewed' badge and dimmed row.\n\n𝗜𝗺𝗽𝗼𝗿𝘁𝗮𝗻𝘁 𝗻𝗼𝘁𝗲: 𝚃𝚑𝚒𝚜 𝚏𝚞𝚗𝚌𝚝𝚒𝚘𝚗 𝚌𝚘𝚗𝚜𝚞𝚖𝚎𝚜 𝚊 𝚗𝚎𝚐𝚕𝚒𝚐𝚒𝚋𝚕𝚎 𝚊𝚖𝚘𝚞𝚗𝚝 𝚘𝚏 𝚢𝚘𝚞𝚛 𝙲𝙿𝚄 𝚛𝚎𝚜𝚘𝚞𝚛𝚌𝚎𝚜, 𝚖𝚊𝚔𝚒𝚗𝚐 𝚒𝚝 𝚎𝚏𝚏𝚎𝚌𝚝𝚒𝚟𝚎𝚕𝚢 𝚜𝚊𝚏𝚎 𝚊𝚗𝚍 𝚘𝚙𝚝𝚒𝚖𝚒𝚣𝚎𝚍.\n𝙷𝚘𝚠𝚎𝚟𝚎𝚛, 𝚝𝚑𝚎 𝚞𝚜𝚎 𝚘𝚏 𝚝𝚑𝚒𝚜 𝚏𝚞𝚗𝚌𝚝𝚒𝚘𝚗 𝚒𝚜 𝚊𝚝 𝚢𝚘𝚞𝚛 𝚘𝚠𝚗 𝚛𝚒𝚜𝚔.\n𝚁𝚎𝚌𝚘𝚛𝚍𝚜 𝚊𝚛𝚎 𝚜𝚝𝚘𝚛𝚎𝚍 𝚕𝚘𝚌𝚊𝚕𝚕𝚢 𝚊𝚗𝚍 𝚊𝚛𝚎 𝚕𝚒𝚖𝚒𝚝𝚎𝚍 𝚝𝚘 𝟻𝟶𝟶 𝚛𝚎𝚊𝚍𝚜.\n\n𝙾𝚗𝚌𝚎 𝚊 𝚕𝚒𝚜𝚝 𝚑𝚊𝚜 𝚋𝚎𝚎𝚗 𝚛𝚎𝚊𝚍, 𝚒𝚝 𝚠𝚒𝚕𝚕 𝚏𝚊𝚍𝚎 𝚊𝚐𝚊𝚒𝚗𝚜𝚝 𝚝𝚑𝚎 𝚋𝚊𝚌𝚔𝚐𝚛𝚘𝚞𝚗𝚍 𝚘𝚏 𝚝𝚑𝚎 𝚛𝚎𝚖𝚊𝚒𝚗𝚒𝚗𝚐 𝚞𝚗𝚛𝚎𝚊𝚍 𝚕𝚒𝚜𝚝𝚜, 𝚊𝚗𝚍 𝚊 𝚕𝚊𝚋𝚎𝚕 𝚒𝚗𝚍𝚒𝚌𝚊𝚝𝚒𝚗𝚐 𝚝𝚑𝚊𝚝 𝚒𝚝 𝚑𝚊𝚜 𝚋𝚎𝚎𝚗 𝚛𝚎𝚊𝚍 𝚠𝚒𝚕𝚕 𝚊𝚙𝚙𝚎𝚊𝚛.\n\n𝗪𝗔𝗥𝗡𝗜𝗡𝗚: 𝙸𝚏 𝚢𝚘𝚞 𝚠𝚊𝚗𝚝 𝚝𝚘 𝚍𝚎𝚕𝚎𝚝𝚎 𝚊𝚕𝚕 𝚟𝚒𝚎𝚠𝚎𝚍 𝚕𝚒𝚜𝚝𝚜 𝚒𝚗 𝚝𝚑𝚎 𝚕𝚘𝚌𝚊𝚕 𝚜𝚝𝚘𝚛𝚊𝚐𝚎, 𝚏𝚘𝚕𝚕𝚘𝚠 𝚝𝚑𝚎 𝚜𝚝𝚎𝚙𝚜. ⬇️\n1. 𝚌𝚕𝚒𝚌𝚔 𝚋𝚞𝚝𝚝𝚘𝚗 𝗙𝟭𝟮.\n2. 𝚏𝚒𝚗𝚍 𝚒𝚝 𝗦𝘁𝗼𝗿𝗮𝗴𝗲\n3. 𝚌𝚕𝚒𝚌𝚔 𝚘𝚗 𝗟𝗼𝗰𝗮𝗹 𝗦𝘁𝗼𝗿𝗮𝗴𝗲\n4. 𝙿𝚛𝚎𝚜𝚜 𝚝𝚑𝚎 𝚛𝚒𝚐𝚑𝚝 𝚖𝚘𝚞𝚜𝚎 𝚋𝚞𝚝𝚝𝚘𝚗 𝚊𝚗𝚍 𝚍𝚎𝚕𝚎𝚝𝚎 𝘁𝗵𝗲𝗽𝗶𝗿𝗮𝘁𝗲𝗯𝗮𝘆.𝗼𝗿𝗴\nhttps://ibb.co/q31DjtfZ" 1
 ==/UserStyle== */
@@ -759,12 +757,6 @@ body#home > header {
         --tpb-preview: "0" !important;
     }
 
-    if (smart-dates) {
-        --tpb-dates: "1" !important;
-    } else {
-        --tpb-dates: "0" !important;
-    }
-
     if (size-badges) {
         --tpb-sizes: "1" !important;
     } else {
@@ -1135,16 +1127,8 @@ table:not(.tpb-cmp-table) td:nth-child(2) {
     display: flex !important;
     align-items: center !important;
     
-    if (minimalist-view && smart-dates && lang == "English") {
-        max-width: 810px !important;
-    } else if (minimalist-view) {
+    if (minimalist-view) {
         max-width: 798px !important;
-    } else if (smart-dates) {
-        if (lang == "Bulgarian") {
-            max-width: 574px !important;
-        } else {
-            max-width: 588px !important;
-        }
     } else {
         max-width: 610px !important;
     }
@@ -2754,11 +2738,6 @@ section.col-center > center strong {
         --tpb-anim: 0 !important;
     }
 
-    if (smart-dates) {
-        --tpb-dates: 1 !important;
-    } else {
-        --tpb-dates: 0 !important;
-    }
     if (block-ads) {
         --tpb-block-ads: 1 !important;
     } else {
@@ -3868,6 +3847,146 @@ section.col-center > form[action="/search.php"] select {
         animation: tpbMicPulseGreen 1.4s infinite !important;
     }
   }
+}
+
+/*❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑*/
+
+#tpb-tree-wrap {
+    width: 100% !important;
+    max-width: 1200px !important;
+    box-sizing: border-box !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border-radius: 14px !important;
+    padding: 14px 18px !important;
+    margin: 12px auto !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+    color: #1e293b !important;
+}
+
+#tpb-tree-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding-bottom: 10px !important;
+    margin-bottom: 10px !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+.tpb-tree-title {
+    font-weight: 800 !important;
+    font-size: 13.5px !important;
+    color: #0f172a !important;
+}
+
+.tpb-tree-controls {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+#tpb-tree-toggle-all {
+    padding: 5px 10px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    background: #f8fafc !important;
+    color: #334155 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+}
+
+#tpb-tree-toggle-all:hover {
+    background: #e2e8f0 !important;
+}
+
+#tpb-tree-search {
+    padding: 5px 11px !important;
+    border-radius: 8px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    font-size: 12.5px !important;
+    width: 210px !important;
+    outline: none !important;
+}
+
+#tpb-tree-search:focus {
+    border-color: #17a73b !important;
+    if (logo-choice == "Christmas") {
+        border-color: #c52020 !important;
+    }
+}
+
+.tpb-tree-folder {
+    margin-left: 14px !important;
+    padding-left: 10px !important;
+    border-left: 1.5px dashed #cbd5e1 !important;
+}
+
+.tpb-tree-folder-title {
+    cursor: pointer !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    padding: 5px 8px !important;
+    border-radius: 7px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    user-select: none !important;
+}
+
+.tpb-tree-folder-title:hover {
+    background: rgba(0, 0, 0, 0.04) !important;
+}
+
+.tpb-tree-fcount {
+    color: #64748b !important;
+    font-weight: 500 !important;
+    font-size: 11.5px !important;
+}
+
+.tpb-tree-file {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 5px 8px !important;
+    font-size: 12.5px !important;
+    border-radius: 7px !important;
+}
+
+.tpb-tree-file:hover {
+    background: rgba(0, 0, 0, 0.035) !important;
+}
+
+.tpb-tree-file-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    word-break: break-word !important;
+}
+
+.tpb-tree-size {
+    font-family: monospace !important;
+    font-size: 11.5px !important;
+    color: #15803d !important;
+    background: #dcfce7 !important;
+    padding: 2px 7px !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+    flex-shrink: 0 !important;
+    
+    if (logo-choice == "Christmas") {
+        color: #b91c1c !important;
+        background: #fee2e2 !important;
+    }
+}
+
+.tpb-tree-collapsed > .tpb-tree-children {
+    display: none !important;
 }
 
 } /* The END of @-moz-document url-prefix("https://thepiratebay.org/description") */
