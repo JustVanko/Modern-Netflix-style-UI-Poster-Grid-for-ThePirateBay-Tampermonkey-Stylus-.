@@ -15,7 +15,6 @@
 // @connect      media-imdb.com
 // @connect      imdb.com
 // @connect      iamidiotareyoutoo.com
-// @connect      *
 // ==/UserScript==
 
 (function() {
