@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           ThePirate Bay PREMIUM
 @namespace      ivan-marinov-piratebay
-@version        4.1
+@version        4.5
 @author         Ivan Milkov Marinov
 @preprocessor   stylus
 @description    The only PREMIUM theme so far with many variations.
@@ -10,7 +10,7 @@
 
 @var checkbox block-ads "Ads Blocker\n𝗕𝘆 𝗱𝗲𝗳𝗮𝘂𝗹𝘁 𝗶𝘀 𝗲𝗻𝗮𝗯𝗹𝗲𝗱.\n\n\t\t𝚃𝚑𝚒𝚜 𝚒𝚜 𝚊𝚗 𝙖𝙙𝙨 𝙗𝙡𝙤𝙘𝙠𝙚𝙧 𝘣𝘶𝘪𝘭𝘵 𝘪𝘯𝘵𝘰 𝘵𝘩𝘦 𝘤𝘰𝘥𝘦.\n───────────────────────────────────────\n\n𝗜𝗺𝗽𝗼𝗿𝘁𝗮𝗻𝘁 𝗻𝗼𝘁𝗲,\n𝚒𝚏 𝚢𝚘𝚞 𝚞𝚜𝚎 𝚝𝚑𝚒𝚛𝚍-𝚙𝚊𝚛𝚝𝚢 𝚊𝚍-𝚋𝚕𝚘𝚌𝚔𝚒𝚗𝚐 𝚜𝚘𝚏𝚝𝚠𝚊𝚛𝚎, 𝚝𝚑𝚎 𝚜𝚒𝚝𝚎'𝚜 𝚟𝚒𝚜𝚞𝚊𝚕 𝚍𝚎𝚜𝚒𝚐𝚗 𝚖𝚊𝚢 𝚋𝚎 𝚊𝚏𝚏𝚎𝚌𝚝𝚎𝚍.\n\n𝚄𝚜𝚒𝚗𝚐 𝚝𝚑𝚒𝚜 𝚏𝚎𝚊𝚝𝚞𝚛𝚎 𝚖𝚊𝚢 𝚊𝚏𝚏𝚎𝚌𝚝 𝚝𝚑𝚎 𝚜𝚒𝚝𝚎'𝚜 𝚙𝚎𝚛𝚏𝚘𝚛𝚖𝚊𝚗𝚌𝚎 𝚜𝚞𝚌𝚑 𝚊𝚜 𝚋𝚢 𝚌𝚊𝚞𝚜𝚒𝚗𝚐 𝚝𝚑𝚎 𝚍𝚎𝚜𝚒𝚐𝚗 𝚝𝚘 𝚕𝚘𝚊𝚍 𝚖𝚘𝚛𝚎 𝚜𝚕𝚘𝚠𝚕𝚢 𝚘𝚛 𝚌𝚘𝚞𝚕𝚍 𝚕𝚎𝚊𝚍 𝚝𝚘 𝚊 𝚋𝚛𝚘𝚠𝚜𝚎𝚛 𝚌𝚛𝚊𝚜𝚑." 1
 
-@var select lang "Interface language\n𝗕𝘆 𝗱𝗲𝗳𝗮𝘂𝗹𝘁 𝗶𝘀: 𝙴𝚗𝚐𝚕𝚒𝚜𝚑\n\n\t\t𝚃𝚑𝚒𝚜 𝚒𝚜 𝚊𝚗 𝗶𝗻𝘁𝗲𝗿𝗳𝗮𝗰𝗲 𝗹𝗮𝗻𝗴𝘂𝗮𝗴𝗲 𝗽𝗮𝗰𝗸.\n───────────────────────────────────────\n\n𝚈𝚘𝚞 𝚌𝚊𝚗 𝚌𝚑𝚘𝚘𝚜𝚎 𝚏𝚛𝚘𝚖 𝚝𝚑𝚎 𝚊𝚟𝚊𝚒𝚕𝚊𝚋𝚕𝚎 𝚒𝚗𝚝𝚎𝚛𝚏𝚊𝚌𝚎 𝚕𝚊𝚗𝚐𝚞𝚊𝚐𝚎𝚜, 𝚠𝚑𝚒𝚌𝚑 𝚠𝚒𝚕𝚕 𝚝𝚛𝚊𝚗𝚜𝚕𝚊𝚝𝚎 𝚝𝚑𝚎 𝚜𝚒𝚝𝚎 𝚒𝚗𝚝𝚘 𝚢𝚘𝚞𝚛 𝚙𝚛𝚎𝚏𝚎𝚛𝚛𝚎𝚍 𝚕𝚊𝚗𝚐𝚞𝚊𝚐𝚎.\n\n𝗜𝗺𝗽𝗼𝗿𝘁𝗮𝗻𝘁 𝗻𝗼𝘁𝗲,\n𝚒𝚏 𝚢𝚘𝚞 𝚠𝚘𝚞𝚕𝚍 𝚕𝚒𝚔𝚎 𝚊 𝚝𝚛𝚊𝚗𝚜𝚕𝚊𝚝𝚒𝚘𝚗 𝚒𝚗𝚝𝚘 𝚢𝚘𝚞𝚛 𝚘𝚠𝚗 𝚕𝚊𝚗𝚐𝚞𝚊𝚐𝚎, 𝙸 𝚠𝚘𝚞𝚕𝚍 𝚋𝚎 𝚑𝚊𝚙𝚙𝚢 𝚝𝚘 𝚍𝚒𝚜𝚌𝚞𝚜𝚜 𝚊 𝚌𝚘𝚕𝚕𝚊𝚋𝚘𝚛𝚊𝚝𝚒𝚘𝚗 𝚝𝚘 𝚝𝚛𝚊𝚗𝚜𝚕𝚊𝚝𝚎 𝚝𝚑𝚎 𝚜𝚒𝚝𝚎 𝚒𝚗𝚝𝚘 𝚖𝚘𝚛𝚎 𝚕𝚊𝚗𝚐𝚞𝚊𝚐𝚎𝚜. 𝙿𝚕𝚎𝚊𝚜𝚎 𝚌𝚘𝚗𝚝𝚊𝚌𝚝 𝚝𝚑𝚎 𝚜𝚌𝚛𝚒𝚙𝚝'𝚜 𝚊𝚞𝚝𝚑𝚘𝚛." ["English", "Bulgarian"]
+@var select lang "Interface language\n𝗕𝘆 𝗱𝗲𝗳𝗮𝘂𝗹𝘁 𝗶𝘀: 𝙴𝚗𝚐𝚕𝚒𝚜𝚑\n\n\t\t𝚃𝚑𝚒𝚜 𝚒𝚜 𝚊𝚗 𝗶𝗻𝘁𝗲𝗿𝗳𝗮𝗰𝗲 𝗹𝗮𝗻𝗴𝘂𝗮𝗴𝗲 𝗽𝗮𝗰𝗸.\n───────────────────────────────────────\n\n𝚈𝚘𝚞 𝚌𝚊𝚗 𝚌𝚑𝚘𝚘𝚜𝚎 𝚏𝚛𝚘𝚖 𝚝𝚑𝚎 𝚊𝚟𝚊𝚒𝚕𝚊𝚋𝚕𝚎 𝚒𝚗𝚝𝚎𝚛𝚏𝚊𝚌𝚎 𝚕𝚊𝚗𝚐𝚞𝚊𝚐𝚎𝚜, 𝚠𝚑𝚒𝚌𝚑 𝚠𝚒𝚕𝚕 𝚝𝚛𝚊𝚗𝚜𝚕𝚊𝚝𝚎 𝚝𝚑𝚎 𝚜𝚒𝚝𝚎 𝚒𝚗𝚝𝚘 𝚢𝚘𝚞𝚛 𝚙𝚛𝚎𝚏𝚎𝚛𝚛𝚎𝚍 𝚕𝚊𝚗𝚐𝚞𝚊𝚐𝚎.\n\n𝗜𝗺𝗽𝗼𝗿𝘁𝗮𝗻𝘁 𝗻𝗼𝘁𝗲,\n𝚃𝚘 𝚘𝚙𝚝𝚒𝚖𝚒𝚣𝚎 𝚝𝚑𝚎 𝚕𝚘𝚊𝚍 𝚘𝚗 𝚢𝚘𝚞𝚛 𝚜𝚢𝚜𝚝𝚎𝚖, 𝚠𝚎 𝚑𝚊𝚟𝚎 𝚌𝚘𝚗𝚏𝚒𝚐𝚞𝚛𝚎𝚍 𝚝𝚑𝚎 𝚜𝚎𝚕𝚎𝚌𝚝𝚎𝚍 𝚕𝚊𝚗𝚐𝚞𝚊𝚐𝚎 𝚝𝚘 𝚝𝚊𝚔𝚎 𝚎𝚏𝚏𝚎𝚌𝚝 𝚘𝚗𝚕𝚢 𝚞𝚙𝚘𝚗 𝚊 𝚙𝚊𝚐𝚎 𝚛𝚎𝚏𝚛𝚎𝚜𝚑. 𝚃𝚑𝚎𝚛𝚎𝚏𝚘𝚛𝚎, 𝚊𝚏𝚝𝚎𝚛 𝚜𝚎𝚕𝚎𝚌𝚝𝚒𝚗𝚐 𝚊 𝚕𝚊𝚗𝚐𝚞𝚊𝚐𝚎, 𝚙𝚕𝚎𝚊𝚜𝚎 𝚙𝚛𝚎𝚜𝚜 𝙵𝟻 𝚝𝚘 𝚛𝚎𝚏𝚛𝚎𝚜𝚑 𝚝𝚑𝚎 𝚙𝚊𝚐𝚎.\n𝙸𝚏 𝚢𝚘𝚞 𝚠𝚘𝚞𝚕𝚍 𝚕𝚒𝚔𝚎 𝚊 𝚝𝚛𝚊𝚗𝚜𝚕𝚊𝚝𝚒𝚘𝚗 𝚒𝚗𝚝𝚘 𝚢𝚘𝚞𝚛 𝚘𝚠𝚗 𝚕𝚊𝚗𝚐𝚞𝚊𝚐𝚎, 𝙸 𝚠𝚘𝚞𝚕𝚍 𝚋𝚎 𝚑𝚊𝚙𝚙𝚢 𝚝𝚘 𝚍𝚒𝚜𝚌𝚞𝚜𝚜 𝚊 𝚌𝚘𝚕𝚕𝚊𝚋𝚘𝚛𝚊𝚝𝚒𝚘𝚗 𝚝𝚘 𝚝𝚛𝚊𝚗𝚜𝚕𝚊𝚝𝚎 𝚝𝚑𝚎 𝚜𝚒𝚝𝚎 𝚒𝚗𝚝𝚘 𝚖𝚘𝚛𝚎 𝚕𝚊𝚗𝚐𝚞𝚊𝚐𝚎𝚜. 𝙿𝚕𝚎𝚊𝚜𝚎 𝚌𝚘𝚗𝚝𝚊𝚌𝚝 𝚝𝚑𝚎 𝚜𝚌𝚛𝚒𝚙𝚝'𝚜 𝚊𝚞𝚝𝚑𝚘𝚛." ["English", "Bulgarian"]
 
 @var checkbox show-animation "Animations\n𝗕𝘆 𝗱𝗲𝗳𝗮𝘂𝗹𝘁 𝗶𝘀 𝗲𝗻𝗮𝗯𝗹𝗲𝗱.\n\n\t\t𝚃𝚑𝚒𝚜 𝚒𝚜 𝚊 𝚙𝚊𝚌𝚔 𝚘𝚏 𝗩𝗙𝗫 𝗮𝗻𝗶𝗺𝗮𝘁𝗶𝗼𝗻𝘀.\n───────────────────────────────────────\n\n𝚃𝚑𝚎𝚜𝚎 𝚊𝚛𝚎 𝚙𝚘𝚠𝚎𝚛𝚏𝚞𝚕 𝚊𝚗𝚒𝚖𝚊𝚝𝚒𝚘𝚗𝚜 𝚝𝚑𝚊𝚝 𝚎𝚕𝚎𝚟𝚊𝚝𝚎 𝚝𝚑𝚎 𝚠𝚎𝚋𝚜𝚒𝚝𝚎 𝚎𝚡𝚙𝚎𝚛𝚒𝚎𝚗𝚌𝚎 𝚝𝚘 𝚊 𝚠𝚑𝚘𝚕𝚎 𝚗𝚎𝚠 𝚕𝚎𝚟𝚎𝚕, 𝚏𝚊𝚛 𝚋𝚎𝚢𝚘𝚗𝚍 𝚝𝚑𝚎 𝚘𝚛𝚍𝚒𝚗𝚊𝚛𝚢.\n\n𝗜𝗺𝗽𝗼𝗿𝘁𝗮𝗻𝘁 𝗻𝗼𝘁𝗲,\n𝚃𝚑𝚎𝚜𝚎 𝚊𝚗𝚒𝚖𝚊𝚝𝚒𝚘𝚗𝚜 𝚌𝚘𝚗𝚜𝚞𝚖𝚎 𝗚𝗣𝗨 𝚊𝚗𝚍 𝗖𝗣𝗨 𝚛𝚎𝚜𝚘𝚞𝚛𝚌𝚎𝚜, 𝚊𝚜 𝚠𝚎𝚕𝚕 𝚊𝚜 𝚒𝚗𝚝𝚎𝚛𝚗𝚎𝚝 𝚋𝚊𝚗𝚍𝚠𝚒𝚍𝚝𝚑.\n𝙸𝚏 𝚢𝚘𝚞 𝚕𝚊𝚌𝚔 𝚜𝚞𝚏𝚏𝚒𝚌𝚒𝚎𝚗𝚝 𝚑𝚊𝚛𝚍𝚠𝚊𝚛𝚎 𝚙𝚘𝚠𝚎𝚛, 𝚒𝚜𝚜𝚞𝚎𝚜 𝚜𝚞𝚌𝚑 𝚊𝚜 𝚕𝚊𝚐, 𝚋𝚛𝚘𝚠𝚜𝚎𝚛 𝚌𝚛𝚊𝚜𝚑𝚎𝚜, 𝚘𝚛 𝚊 𝚜𝚢𝚜𝚝𝚎𝚖 𝚜𝚑𝚞𝚝𝚍𝚘𝚠𝚗 𝚖𝚊𝚢 𝚘𝚌𝚌𝚞𝚛." 1
 
@@ -2764,6 +2764,54 @@ section.col-center > center strong {
     100% { box-shadow: 0 0 0 0 rgba(53, 137, 33, 0); }
 }
 
+@keyframes wave {
+    30% { opacity: 1; transform: translateY(4px) translateX(0) rotate(0); }
+    50% { opacity: 1; transform: translateY(-4px) translateX(0) rotate(0); color: var(--primary); }
+    100% { opacity: 1; transform: translateY(0) translateX(0) rotate(0); }
+}
+
+@keyframes slideDown {
+    0% { opacity: 0; transform: translateY(-20px) translateX(5px) rotate(-90deg); color: var(--primary); filter: blur(5px); }
+    30% { opacity: 1; transform: translateY(4px) translateX(0) rotate(0); filter: blur(0); }
+    50% { opacity: 1; transform: translateY(-3px) translateX(0) rotate(0); }
+    100% { opacity: 1; transform: translateY(0) translateX(0) rotate(0); }
+}
+
+@keyframes disapear {
+    from { opacity: 1; }
+    to { opacity: 0; transform: translateX(5px) translateY(20px); color: var(--primary); filter: blur(5px); }
+}
+
+@keyframes takeOff {
+    0% { opacity: 1; }
+    60% { opacity: 1; transform: translateX(80px) rotate(45deg) scale(2.2); }
+    100% { opacity: 0; transform: translateX(180px) rotate(45deg) scale(0); }
+}
+
+@keyframes land {
+    0% { transform: translateX(-60px) translateY(30px) rotate(-50deg) scale(2); opacity: 0; filter: blur(3px); }
+    100% { transform: translateX(0) translateY(0) rotate(0); opacity: 1; filter: blur(0); }
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes contrail {
+    0% { width: 0; opacity: 1; }
+    8% { width: 15px; }
+    60% { opacity: 0.7; width: 80px; }
+    100% { opacity: 0; width: 160px; }
+}
+
+@keyframes appear {
+    0% { opacity: 0; transform: scale(4) rotate(-40deg); color: var(--primary); filter: blur(4px); }
+    30% { opacity: 1; transform: scale(0.6); filter: blur(1px); }
+    50% { opacity: 1; transform: scale(1.2); filter: blur(0); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
 /*❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑*/
 
 input[name="q"],
@@ -3223,65 +3271,7 @@ if (show-animation) {
 
 /*❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑*/
 
-a[href^="magnet:"] {
-    --p-text: #064e3b;
-    --p-glow: rgba(16, 185, 129, 0.30);
-    --p-border-grad: linear-gradient(135deg, #10b981 0%, #ffffff 48%, #0ea5e9 100%);
-
-    if (logo-choice == "Christmas") {
-        --p-text: #7f1d1d;
-        --p-glow: rgba(220, 38, 38, 0.30);
-        --p-border-grad: linear-gradient(135deg, #ef4444 0%, #ffffff 48%, #f59e0b 100%);
-    }
-
-    position: relative !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    margin-left: 10px !important;
-    padding: 13px 50px !important;
-
-    if (lang == "Bulgarian") {
-    padding: 13px 40px !important;
-    }
-
-    white-space: nowrap !important;
-    border-radius: 14px !important;
-    border: 1.5px solid transparent !important;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.86) 100%) padding-box, var(--p-border-grad) border-box !important;
-    backdrop-filter: blur(22px) saturate(140%) !important;
-    box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.16), 0 6px 20px -2px var(--p-glow), inset 0 2px 3px #ffffff, inset 0 -2px 4px rgba(15, 23, 42, 0.05) !important;
-    cursor: pointer !important;
-    text-decoration: none !important;
-    font-size: 0 !important;
-    color: transparent !important;
-
-    if (show-animation) {
-        transition:
-            transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-            box-shadow 0.25s ease !important;
-    }
-}
-
-a[href^="magnet:"]::after {
-    content: "Get this torrent" !important;
-    color: var(--p-text) !important;
-    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif !important;
-    font-size: 12.5px !important;
-    font-weight: 800 !important;
-    letter-spacing: 1.6px !important;
-    text-shadow: 0 1px 0 #ffffff !important;
-
-    if (lang == "Bulgarian") {
-        content: "Свали този торент" !important;
-    }
-}
-
-a[href^="magnet:"]:active {
-    transform: translateY(1.5px) scale(0.99) !important;
-}
-
-    #tpb-health-card {
+#tpb-health-card {
         --h-accent: #10b981;
         --h-end: #34d399;
 
@@ -3318,6 +3308,248 @@ a[href^="magnet:"]:active {
         color: #334155 !important;
         cursor: help !important;
         z-index: 10 !important;
+}
+
+a[href^="magnet:"].kubi-btn {
+    --primary: #10b981;
+    --neutral-1: #ffffff;
+    --neutral-2: #f3f4f6;
+    --radius: 16px;
+
+    cursor: pointer !important;
+    border-radius: var(--radius) !important;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2) !important;
+    border: none !important;
+    box-shadow: 0 1px 1px rgba(255, 255, 255, 0.4), 0 12px 24px rgba(0, 0, 0, 0.15), 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    margin-left: 10px !important;
+    width: 248px !important;
+    height: 52px !important;
+    padding: 0 18px !important;
+    box-sizing: border-box !important;
+    font-family: "Inter", system-ui, sans-serif !important;
+    font-style: normal !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.2px !important;
+    color: #0f172a !important;
+    text-decoration: none !important;
+    background: transparent !important;
+    outline: none !important;
+}
+
+a[href^="magnet:"].kubi-btn:hover {
+    transform: translateY(-2px) scale(1.02) !important;
+    box-shadow:
+      0 2px 2px rgba(255, 255, 255, 0.4), 0 18px 32px rgba(0, 0, 0, 0.15), 0 8px 12px rgba(0, 0, 0, 0.1) !important;
+}
+
+a[href^="magnet:"].kubi-btn:active {
+    transform: scale(1) !important;
+    box-shadow: 0 0 1px 2px rgba(255, 255, 255, 0.3), 0 10px 3px -3px rgba(0, 0, 0, 0.2) !important;
+}
+
+a[href^="magnet:"].kubi-btn::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    border-radius: var(--radius) !important;
+    border: 2.5px solid transparent !important;
+    background: linear-gradient(var(--neutral-1), var(--neutral-2)) padding-box, linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.45)) border-box !important;
+    z-index: 0 !important;
+    transition: all 0.4s ease !important;
+}
+
+a[href^="magnet:"].kubi-btn:hover::after {
+    transform: scale(1.03, 1.07) !important;
+    box-shadow: inset 0 -1px 3px 0 rgba(255, 255, 255, 1) !important;
+}
+
+a[href^="magnet:"].kubi-btn::before {
+    content: "" !important;
+    inset: 6px !important;
+    position: absolute !important;
+    background: linear-gradient(to top, var(--neutral-1), var(--neutral-2)) !important;
+    border-radius: 30px !important;
+    filter: blur(0.5px) !important;
+    z-index: 2 !important;
+}
+
+a[href^="magnet:"].kubi-btn .state p {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+a[href^="magnet:"].kubi-btn .state .icon {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    margin: auto !important;
+    transform: scale(1.2) !important;
+    transition: all 0.3s ease !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: var(--primary) !important;
+}
+
+a[href^="magnet:"].kubi-btn .state .icon svg {
+    overflow: visible !important;
+}
+
+a[href^="magnet:"].kubi-btn .outline {
+    position: absolute !important;
+    border-radius: inherit !important;
+    overflow: hidden !important;
+    z-index: 1 !important;
+    opacity: 0 !important;
+    transition: opacity 0.4s ease !important;
+    inset: -2px -3.5px !important;
+}
+
+a[href^="magnet:"].kubi-btn .outline::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: -100% !important;
+    background: conic-gradient(from 180deg, transparent 60%, var(--primary) 85%, transparent 100%) !important;
+    animation: spin 2.5s linear infinite !important;
+    animation-play-state: paused !important;
+    opacity: 0.7 !important;
+}
+
+a[href^="magnet:"].kubi-btn:hover .outline {
+    opacity: 1 !important;
+}
+
+a[href^="magnet:"].kubi-btn:hover .outline::before {
+    animation-play-state: running !important;
+}
+
+a[href^="magnet:"].kubi-btn .state p span {
+    display: block !important;
+    opacity: 0;
+    color: #0f172a !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    animation: slideDown 0.8s ease forwards calc(var(--i) * 0.03s) !important;
+}
+
+a[href^="magnet:"].kubi-btn:hover p span {
+    opacity: 1;
+    animation: wave 0.5s ease forwards calc(var(--i) * 0.02s) !important;
+}
+
+a[href^="magnet:"].kubi-btn:focus p span {
+    opacity: 1;
+    animation: disapear 0.6s ease forwards calc(var(--i) * 0.03s) !important;
+}
+
+
+a[href^="magnet:"].kubi-btn .state--default .icon svg {
+    animation: land 0.6s ease forwards !important;
+}
+
+a[href^="magnet:"].kubi-btn:hover .state--default .icon {
+    transform: rotate(45deg) scale(1.2) !important;
+}
+
+a[href^="magnet:"].kubi-btn:focus .state--default svg {
+    animation: takeOff 0.8s linear forwards !important;
+}
+
+a[href^="magnet:"].kubi-btn:focus .state--default .icon {
+    transform: rotate(0) scale(1.2) !important;
+}
+
+a[href^="magnet:"].kubi-btn .state--default .icon::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 50% !important;
+    height: 2px !important;
+    width: 0 !important;
+    left: -5px !important;
+    background: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.5)) !important;
+}
+
+a[href^="magnet:"].kubi-btn:focus .state--default .icon::before {
+    animation: contrail 0.8s linear forwards !important;
+}
+
+a[href^="magnet:"].kubi-btn .state {
+    padding-left: 26px !important;
+    z-index: 2 !important;
+    display: flex !important;
+    position: relative !important;
+}
+
+a[href^="magnet:"].kubi-btn .state--sent {
+    display: none !important;
+}
+
+a[href^="magnet:"].kubi-btn .state--sent svg {
+    transform: scale(1.2) !important;
+    margin-right: 8px !important;
+}
+
+a[href^="magnet:"].kubi-btn:focus .state--default {
+    position: absolute !important;
+}
+
+a[href^="magnet:"].kubi-btn:focus .state--sent {
+    display: flex !important;
+}
+
+a[href^="magnet:"].kubi-btn:focus .state--sent span {
+    opacity: 0;
+    animation: slideDown 0.8s ease forwards calc(var(--i) * 0.15s) !important;
+}
+
+a[href^="magnet:"].kubi-btn:focus .state--sent .icon svg {
+    opacity: 0;
+    animation: appear 1.2s ease forwards 0.7s !important;
+}
+
+if (logo-choice == "Christmas") {
+    a[href^="magnet:"].kubi-btn {
+        --primary: #dc2626 !important;
+    }
+}
+
+if not show-animation {
+    a[href^="magnet:"].kubi-btn,
+    a[href^="magnet:"].kubi-btn::after,
+    a[href^="magnet:"].kubi-btn .outline,
+    a[href^="magnet:"].kubi-btn .outline::before,
+    a[href^="magnet:"].kubi-btn .state .icon,
+    a[href^="magnet:"].kubi-btn .state .icon::before,
+    a[href^="magnet:"].kubi-btn .state .icon svg,
+    a[href^="magnet:"].kubi-btn .state p span {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    a[href^="magnet:"].kubi-btn .state--default p span,
+    a[href^="magnet:"].kubi-btn:focus .state--sent p span,
+    a[href^="magnet:"].kubi-btn:focus .state--sent .icon svg {
+        opacity: 1 !important;
+        transform: none !important;
+}
+
+a[href^="magnet:"].kubi-btn:focus .state--default {
+        display: none !important;
+}
+
+a[href^="magnet:"].kubi-btn:hover .outline {
+        opacity: 0 !important;
+    }
 }
 
 /*❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑❑*/
@@ -3885,22 +4117,135 @@ section.col-center > form[action="/search.php"] select {
 .tpb-tree-controls {
     display: flex !important;
     align-items: center !important;
-    gap: 8px !important;
+    gap: 12px !important;
 }
 
-#tpb-tree-toggle-all {
-    padding: 5px 10px !important;
-    border-radius: 8px !important;
-    border: 1px solid rgba(0, 0, 0, 0.12) !important;
-    background: #f8fafc !important;
-    color: #334155 !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
+#tpb-tree-wrap #tpb-nm-toggle-wrap {
+    all: unset !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 76px !important;
+    height: 31px !important;
+    flex-shrink: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.tpb-nm-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transform: scale(0.32) !important;
+    transform-origin: center center !important;
+    flex-shrink: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.tpb-nm-container .togglesw {
+    display: none !important;
+}
+
+.tpb-nm-container .switch {
+    position: relative !important;
     cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    width: 240px !important;
+    height: 96px !important;
+    border-radius: 240px !important;
+    box-shadow: inset 10px 10px 10px #c2c9d6, inset -10px -10px 10px #eaedf1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
 }
 
-#tpb-tree-toggle-all:hover {
-    background: #e2e8f0 !important;
+.tpb-nm-container .indicator {
+    content: '';
+    position: absolute;
+    width: 40%;
+    height: 60%;
+    transition: all 0.6s cubic-bezier(1, 0, 1, 1);
+    box-shadow: inset 0 0 2px rgba(31, 36, 46, 0.6),
+        inset 0 0 3px 2px rgba(31, 36, 46, 0.6),
+        inset 0 0 5px 2px rgba(92, 107, 138, 0.6);
+}
+
+.tpb-nm-container .indicator.left {
+    overflow: hidden;
+    left: 10%;
+    border-radius: 100px 0 0 100px;
+    background: linear-gradient(180deg, #fcb769 10%, #fc9336 30%, #f2640d 60%, #f5813d 75%, #f2640d 50%);
+}
+
+.tpb-nm-container .indicator.left::after {
+    content: '';
+    position: absolute;
+    opacity: 0.6;
+    width: 100%;
+    height: 100%;
+}
+
+.tpb-nm-container .indicator.right {
+    right: 10%;
+    border-radius: 0 100px 100px 0;
+    background-image: linear-gradient(180deg, #f0f2f5, #94a0b8 60%, #a3aec2 70%, #94a0b8 65%);
+}
+
+.tpb-nm-container .button {
+    position: absolute;
+    z-index: 1;
+    width: 55%;
+    height: 80%;
+    left: 5%;
+    border-radius: 100px;
+    background-image: linear-gradient(160deg, #f0f2f5 40%, #94a0b8 70%);
+    transition: all 0.6s cubic-bezier(1, 0, 1, 1);
+    box-shadow: 2px 2px 3px rgba(105, 119, 150, 0.8),
+        2px 2px 6px rgba(105, 119, 150, 0.4),
+        10px 20px 10px rgba(105, 119, 150, 0.4),
+        20px 30px 30px rgba(105, 119, 150, 0.6);
+}
+
+.tpb-nm-container .button::before,
+.tpb-nm-container .button::after {
+    content: '';
+    position: absolute;
+    top: 10%;
+    width: 41%;
+    height: 80%;
+    border-radius: 100%;
+}
+
+.tpb-nm-container .button::before {
+    left: 5%;
+    box-shadow: inset 1px 1px 2px #d1d6e0;
+    background-image: linear-gradient(-50deg, #f0f2f5 20%, #d1d6e0 80%);
+}
+
+.tpb-nm-container .button::after {
+    right: 5%;
+    box-shadow: inset 1px 1px 3px #a3aec2;
+    background-image: linear-gradient(-50deg, #f0f2f5 20%, #b3bccd 80%);
+}
+
+.tpb-nm-container .togglesw:checked ~ .button {
+    left: 40%;
+}
+
+.tpb-nm-container .togglesw:not(:checked) ~ .indicator.left,
+.tpb-nm-container .togglesw:checked ~ .indicator.right {
+    box-shadow: inset 0 0 5px rgba(31, 36, 46, 1),
+        inset 20px 20px 10px rgba(31, 36, 46, 1),
+        inset 20px 20px 15px rgba(92, 107, 138, 1);
 }
 
 #tpb-tree-search {
@@ -3927,7 +4272,7 @@ section.col-center > form[action="/search.php"] select {
 }
 
 .tpb-tree-folder-title {
-    cursor: pointer !important;
+    cursor: default !important;
     font-weight: 700 !important;
     font-size: 13px !important;
     padding: 5px 8px !important;
@@ -3937,6 +4282,7 @@ section.col-center > form[action="/search.php"] select {
     gap: 6px !important;
     user-select: none !important;
 }
+
 
 .tpb-tree-folder-title:hover {
     background: rgba(0, 0, 0, 0.04) !important;
@@ -3972,21 +4318,76 @@ section.col-center > form[action="/search.php"] select {
 .tpb-tree-size {
     font-family: monospace !important;
     font-size: 11.5px !important;
-    color: #15803d !important;
-    background: #dcfce7 !important;
+    color: #fff !important;
+    background: #48b36d !important;
     padding: 2px 7px !important;
-    border-radius: 6px !important;
+    border-radius: 2px !important;
     font-weight: 700 !important;
     flex-shrink: 0 !important;
     
     if (logo-choice == "Christmas") {
-        color: #b91c1c !important;
-        background: #fee2e2 !important;
+        color: #fff !important;
+        background: #b34848 !important;
+    }
+}
+
+.tpb-tree-children {
+    display: grid !important;
+    grid-template-rows: 1fr !important;
+    opacity: 1 !important;
+
+    if (show-animation) {
+        transition:
+            grid-template-rows 1.34s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.26s ease !important;
+    }
+}
+
+.tpb-tree-children-inner {
+    overflow: hidden !important;
+    min-height: 0 !important;
+    transform: translateY(0) !important;
+
+    if (show-animation) {
+        transition: transform 1.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 }
 
 .tpb-tree-collapsed > .tpb-tree-children {
-    display: none !important;
+    grid-template-rows: 0fr !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.tpb-tree-collapsed > .tpb-tree-children > .tpb-tree-children-inner {
+    transform: translateY(-6px) !important;
+}
+
+.tpb-tree-arrow {
+    display: inline-block !important;
+
+    if (show-animation) {
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    }
+}
+
+.tpb-tree-folder-box:not(.tpb-tree-collapsed) > .tpb-tree-folder-title .tpb-tree-arrow {
+    transform: scale(1.15) rotate(-4deg) !important;
+}
+
+.tpb-tree-hl {
+    background: #fef08a !important;
+    color: #854d0e !important;
+    padding: 0 3px !important;
+    border-radius: 4px !important;
+    font-weight: 800 !important;
+}
+
+if not show-animation {
+    .tpb-nm-container .indicator,
+    .tpb-nm-container .button {
+        transition: none !important;
+    }
 }
 
 } /* The END of @-moz-document url-prefix("https://thepiratebay.org/description") */
