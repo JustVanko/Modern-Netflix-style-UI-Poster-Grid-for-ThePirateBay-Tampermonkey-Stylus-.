@@ -33,12 +33,6 @@ To get the full experience, install **both** the userscript (logic & posters) an
 
 ---
 
-## 📸 Screenshots
-
-> 💡 **Съвет към теб:** Изтрий този ред и просто провлачи (Drag & Drop) 3–4 от твоите скрийншоти директно тук, докато редактираш `README.md` в GitHub!
-
----
-
 ## 🛠️ Tech Stack
 * Vanilla JavaScript (ES6+, Canvas API, MutationObserver)
 * Wikipedia MediaWiki API (for instant poster fetching & caching)
@@ -50,4 +44,4 @@ To get the full experience, install **both** the userscript (logic & posters) an
 
 This project is licensed under the **[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org)** license.
 
-You are free to **share** and **adapt** this work for any purpose, provided you give appropriate credit to **ТВОЕТО_ИМЕ_ИЛИ_НИКНЕЙМ** and include a link to the original repository.
+You are free to **share** and **adapt** this work for any purpose, provided you give appropriate credit to **YOUR_NAME_OR_NICKNAME** and include a link to the original repository.
