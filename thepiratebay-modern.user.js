@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         The Pirate Bay Translator | Effects (Stylus Sync)
 // @namespace    ivan-marinov-tpb
-// @version      4.1
+// @version      4.5
 // @description  Companion userscript for ThePirate Bay PREMIUM theme: live EN/BG translation, 3D Quality Radar, Top 100/Browse interactive deck, and ad blocker.
 // @author       Ivan Marinov (JustVanko)
 // @license      CC-BY-4.0
@@ -180,6 +180,29 @@
 function initBreathtaking3DScene() {
     if (document.getElementById('tpb-3d-stage')) return;
 
+    const DEFAULT_CFG = {
+        aurora: 1.0,
+        stars: 1.0,
+        snow: 1.0,
+        mheight: 1.0,
+        mcount: 1.0,
+        sparks: 1.0,
+        sky: 1.0,
+        speed: 1.0
+    };
+
+    let sceneCfg = { ...DEFAULT_CFG };
+    try {
+        const saved = JSON.parse(localStorage.getItem('tpb-xmas-scene-cfg'));
+        if (saved && typeof saved === 'object') {
+            sceneCfg = { ...DEFAULT_CFG, ...saved };
+        }
+    } catch (e) {}
+
+    function saveCfg() {
+        localStorage.setItem('tpb-xmas-scene-cfg', JSON.stringify(sceneCfg));
+    }
+
     const stage = document.createElement('div');
     stage.id = 'tpb-3d-stage';
     Object.assign(stage.style, {
@@ -261,6 +284,10 @@ function initBreathtaking3DScene() {
     const gl = glCanvas.getContext('webgl') || glCanvas.getContext('experimental-webgl');
     let glReady = false;
     let uRes = null, uTime = null, uMouse = null, uLogo = null;
+    let uPass = null, uAurora = null, uStars = null, uSnow = null, uSparks = null, uSky = null;
+    let uMHeight = null, uMCount = null;
+
+    let mtnTex = null, mtnFbo = null, mtnKey = '';
 
     if (gl) {
         const vsSource = `
@@ -274,6 +301,15 @@ function initBreathtaking3DScene() {
             uniform float u_time;
             uniform vec2 u_mouse;
             uniform vec2 u_logo;
+            uniform float u_aurora;
+            uniform float u_stars;
+            uniform float u_snow;
+            uniform float u_sparks;
+            uniform float u_sky;
+            uniform float u_mheight;
+            uniform float u_mcount;
+            uniform float u_pass;
+            uniform sampler2D u_mtn;
 
             float hash(vec2 p) {
                 p = fract(p * vec2(123.34, 456.21));
@@ -306,14 +342,14 @@ function initBreathtaking3DScene() {
 
             vec3 pirateAurora(vec3 ro, vec3 rd) {
                 vec3 col = vec3(0.0);
-                if (rd.y <= 0.0) return col;
-                for (int i = 0; i < 16; i++) {
+                if (rd.y <= 0.0 || u_aurora <= 0.001) return col;
+                for (int i = 0; i < 10; i++) {
                     float fi = float(i);
-                    float t = (2.2 + fi * 0.42) / (rd.y + 0.18);
+                    float t = (2.2 + fi * 0.68) / (rd.y + 0.18);
                     vec2 p = ro.xz + rd.xz * t;
                     p.x += sin(p.y * 0.4 + u_time * 0.4) * 1.6;
                     float n = fbm(p * 0.3 + vec2(u_time * 0.07, -u_time * 0.05));
-                    float ribbon = smoothstep(0.45, 0.82, n) * exp(-fi * 0.12);
+                    float ribbon = smoothstep(0.45, 0.82, n) * exp(-fi * 0.19);
 
                     vec3 emerald = vec3(0.06, 0.78, 0.42);
                     vec3 ruby = vec3(0.92, 0.16, 0.22);
@@ -322,86 +358,216 @@ function initBreathtaking3DScene() {
                     vec3 bandCol = mix(emerald, ruby, smoothstep(0.3, 0.7, sin(p.x * 0.45 + u_time * 0.3) * 0.5 + 0.5));
                     bandCol = mix(bandCol, gold, smoothstep(0.62, 0.88, n) * 0.65);
 
-                    col += bandCol * ribbon * 0.15;
+                    col += bandCol * ribbon * 0.235;
                 }
-                return col * smoothstep(0.0, 0.32, rd.y);
+                return col * smoothstep(0.0, 0.32, rd.y) * u_aurora;
             }
-                        vec3 particleLayer(vec2 uv, float scale, float speed, float time, vec2 wind, int mode) {
+
+            float hash2(vec2 p) {
+                vec3 q = fract(vec3(p.xyx) * 0.1031);
+                q += dot(q, q.yzx + 33.33);
+                return fract((q.x + q.y) * q.z);
+            }
+
+            vec3 noised(vec2 x) {
+                vec2 i = floor(x);
+                vec2 f = fract(x);
+                vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+                vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+                float a = hash2(i), b = hash2(i + vec2(1.0, 0.0));
+                float c = hash2(i + vec2(0.0, 1.0)), d = hash2(i + vec2(1.0, 1.0));
+                float k = a - b - c + d;
+                return vec3(a + (b - a) * u.x + (c - a) * u.y + k * u.x * u.y,
+                            du * (vec2(b - a, c - a) + k * u.yx));
+            }
+
+            float terrain(vec2 xz, int octaves) {
+                vec2 p = xz * (0.28 + 0.08 * u_mcount) + vec2(5.3, 1.9);
+                float v = 0.0;
+                float amp = 0.62;
+                vec2 slope = vec2(0.0);
+                mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+                for (int i = 0; i < 9; i++) {
+                    if (i >= octaves) break;
+                    vec3 n = noised(p);
+                    slope += n.yz;
+                    v += amp * n.x / (1.0 + 0.55 * dot(slope, slope));
+                    amp *= 0.5;
+                    p = rot * p * 2.03;
+                }
+                float area = noise(xz * 0.23 + vec2(11.0, 4.0));
+                float edge = 0.78 - 0.45 * u_mcount;
+                float massif = smoothstep(edge - 0.2, edge + 0.25, area) * clamp(u_mcount * 3.0, 0.0, 1.0);
+                float range = smoothstep(3.0, 8.0, xz.y);
+                return -1.6 + range * massif * pow(v, 1.7) * 3.3 * u_mheight + v * 0.12;
+            }
+
+            float marchTerrain(vec3 ro, vec3 rd) {
+                float t = 1.5;
+                float prevT = 1.5;
+                float top = -1.3 + 4.0 * u_mheight;
+                for (int i = 0; i < 140; i++) {
+                    vec3 p = ro + rd * t;
+                    float d = p.y - terrain(p.xz, 6);
+                    if (d < 0.0) {
+                        float lo = prevT, hi = t;
+                        for (int j = 0; j < 7; j++) {
+                            float mid = 0.5 * (lo + hi);
+                            vec3 q = ro + rd * mid;
+                            if (q.y - terrain(q.xz, 6) < 0.0) hi = mid; else lo = mid;
+                        }
+                        return hi;
+                    }
+                    prevT = t;
+                    t += max(0.006 * t, d * 0.33);
+                    if (t > 20.0 || (rd.y > 0.0 && p.y > top)) break;
+                }
+                return -1.0;
+            }
+
+            vec3 shadeMountain(vec3 p, float t) {
+                float e = 0.0025 * t;
+                float h = terrain(p.xz, 9);
+                vec3 n = normalize(vec3(
+                    h - terrain(p.xz + vec2(e, 0.0), 9),
+                    e,
+                    h - terrain(p.xz + vec2(0.0, e), 9)
+                ));
+                vec3 moonDir = normalize(vec3(-0.75, 0.42, -0.35));
+
+                float shadow = 1.0;
+                float s = 0.08;
+                for (int i = 0; i < 24; i++) {
+                    vec3 q = p + moonDir * s;
+                    float d = q.y - terrain(q.xz, 5);
+                    shadow = min(shadow, clamp(8.0 * d / s + 0.15, 0.0, 1.0));
+                    if (shadow < 0.01) break;
+                    s += max(0.07, d * 0.6);
+                }
+
+                float grain = fbm(p.xz * 9.0);
+                float strata = noise(vec2(p.y * 5.0 + grain * 2.5, p.x * 2.0));
+                vec3 rock = mix(vec3(0.07, 0.065, 0.07), vec3(0.22, 0.19, 0.18), strata * 0.6 + grain * 0.4);
+                float cover = smoothstep(0.34, 0.60, n.y + (grain - 0.5) * 0.3)
+                            * smoothstep(-1.55, -1.0, p.y + (grain - 0.5) * 0.7);
+                vec3 albedo = mix(rock, vec3(0.86, 0.90, 0.96), cover);
+
+                float moon = max(dot(n, moonDir), 0.0) * shadow;
+                vec3 ambient = vec3(0.10, 0.16, 0.30) * (0.5 + 0.5 * n.y);
+                vec3 glow = vec3(0.015, 0.08, 0.055) * u_aurora * max(n.y, 0.0);
+                return albedo * (ambient + vec3(0.98, 0.95, 0.92) * moon * 1.15 + glow);
+            }
+
+            float snowLayer(vec2 uv, float scale, float speed, float radius, float blur, float seed, float chance, vec2 air) {
+                float slant = 0.18;
+                float gust = sin(u_time * 0.11 + seed) * 0.5 + sin(u_time * 0.047 + seed * 2.0) * 0.7;
+                vec2 q = uv * scale;
+                q += air * min(scale * 0.05, 1.1);
+                q.x += -slant * q.y + gust + seed * 17.0;
+
+                float column = floor(q.x);
+                q.y += u_time * speed * (0.75 + 0.5 * hash2(vec2(column, seed))) + hash2(vec2(seed, column)) * 20.0;
+
+                vec2 id = floor(q);
+                if (hash2(id + seed * 31.0) > chance) return 0.0;
+
+                vec2 o = fract(q) - 0.5 - (vec2(hash2(id + 7.1), hash2(id + 13.7)) - 0.5) * 0.5;
+                o.x += sin(u_time * (0.6 + hash2(id)) + hash2(id + 3.3) * 6.283) * 0.07;
+                vec2 d2 = vec2(o.x + slant * o.y, o.y * 0.78);
+
+                float r = radius * (0.55 + 0.9 * pow(hash2(id + 21.9), 2.0));
+                float ragged = 0.75 + 0.5 * noise(d2 / r * 1.2 + id * 3.1);
+                float d = length(d2) / ragged;
+                float soft = 1.0 - smoothstep(r * (1.0 - blur), r + 1.5 * scale / u_res.y, d);
+                return soft * (0.65 + 0.35 * hash2(id + 40.0));
+            }
+
+            float snowfall(vec2 uv) {
+                if (u_snow <= 0.001) return 0.0;
+                float chance = clamp(0.06 * u_snow + 0.14 * u_snow * u_snow, 0.0, 1.0);
+                vec2 air = vec2(noise(uv * 2.2 + vec2(u_time * 0.12, 1.0)),
+                                noise(uv * 2.2 + vec2(4.0, u_time * 0.10))) - 0.5;
+                float a = 0.0;
+                a = mix(a, 1.0, snowLayer(uv, 46.0, 1.7, 0.085, 0.6, 1.0, chance, air) * 0.45);
+                a = mix(a, 1.0, snowLayer(uv, 30.0, 1.5, 0.095, 0.55, 2.0, chance, air) * 0.60);
+                a = mix(a, 1.0, snowLayer(uv, 19.0, 1.3, 0.100, 0.55, 3.0, chance, air) * 0.80);
+                a = mix(a, 1.0, snowLayer(uv, 12.0, 1.15, 0.100, 0.65, 4.0, chance, air) * 0.85);
+                a = mix(a, 1.0, snowLayer(uv, 6.0, 0.95, 0.100, 0.85, 5.0, chance, air) * 0.50);
+                a = mix(a, 1.0, snowLayer(uv, 2.8, 0.80, 0.120, 1.0, 6.0, chance, air) * 0.22);
+                return a;
+            }
+
+            vec3 sparkLayer(vec2 uv, float scale, float speed, vec2 wind) {
+                if (u_sparks <= 0.001) return vec3(0.0);
                 uv *= scale;
-                uv.y += time * speed;
-                uv.x += sin(uv.y * 0.35 + time) * 0.4 + wind.x * speed * 0.35;
+                uv.y += u_time * speed;
+                uv.x += sin(uv.y * 0.35 + u_time) * 0.4 + wind.x * speed * 0.35;
                 vec2 id = floor(uv);
                 vec2 gv = fract(uv) - 0.5;
                 float rnd = hash(id);
+                if (rnd < clamp(1.0 - 0.12 * u_sparks, 0.15, 0.999)) return vec3(0.0);
 
-                float threshold = (mode == 0) ? 0.76 : 0.88;
-                if (rnd < threshold) return vec3(0.0);
-
-                vec2 pos = vec2(sin(rnd * 62.8 + time * 1.4), cos(rnd * 41.2 + time)) * 0.22;
-                vec2 p = gv - pos;
-                float d = length(p);
-
+                vec2 pos = vec2(sin(rnd * 62.8 + u_time * 1.4), cos(rnd * 41.2 + u_time)) * 0.22;
+                float d = length(gv - pos);
                 float cellMask = smoothstep(0.48, 0.18, length(gv));
-                if (cellMask <= 0.001) return vec3(0.0);
-
-                float twinkle = 0.6 + 0.4 * sin(time * 3.5 + rnd * 80.0);
-
-                if (mode == 0) {
-                    float ang = atan(p.y, p.x) + time * (rnd - 0.5) * 2.0 + rnd * 6.28;
-                    float star = abs(cos(ang * 3.0));
-                    float radius = mix(0.06, 0.16, fract(rnd * 19.1)) * (0.45 + 0.55 * pow(star, 4.0));
-                    float flake = smoothstep(radius, radius * 0.15, d);
-                    float core = smoothstep(0.03, 0.0, d);
-                    return vec3(0.88, 0.95, 1.0) * (flake * 0.85 + core) * cellMask * twinkle;
-                } else {
-                    float glow = smoothstep(0.16, 0.0, d);
-                    float core = smoothstep(0.04, 0.0, d);
-                    vec3 sparkCol = (fract(rnd * 7.3) > 0.35) ? vec3(1.0, 0.78, 0.24) : vec3(0.98, 0.25, 0.30);
-                    return sparkCol * (pow(glow, 2.2) * 0.9 + core) * cellMask * twinkle;
-                }
+                float twinkle = 0.6 + 0.4 * sin(u_time * 3.5 + rnd * 80.0);
+                float glow = smoothstep(0.16, 0.0, d);
+                float core = smoothstep(0.04, 0.0, d);
+                vec3 sparkCol = (fract(rnd * 7.3) > 0.35) ? vec3(1.0, 0.78, 0.24) : vec3(0.98, 0.25, 0.30);
+                return sparkCol * (pow(glow, 2.2) * 0.9 + core) * cellMask * twinkle * min(u_sparks, 1.4);
             }
 
             void main() {
                 vec2 uv = (gl_FragCoord.xy - 0.5 * u_res.xy) / u_res.y;
-                vec2 m = (u_mouse - 0.5) * 0.3;
+                vec2 screenUv = gl_FragCoord.xy / u_res.xy;
 
+                if (u_pass > 0.5) {
+                    vec3 ro = vec3(0.0, 0.2, 0.0);
+                    vec3 rd = normalize(vec3(uv.x, uv.y + 0.16, 1.15));
+                    float t = (rd.y < 0.75) ? marchTerrain(ro, rd) : -1.0;
+                    if (t > 0.0) {
+                        vec3 c = shadeMountain(ro + rd * t, t);
+                        vec3 haze = vec3(0.08, 0.13, 0.23) * u_sky;
+                        gl_FragColor = vec4(mix(c, haze, 1.0 - exp(-max(t - 4.0, 0.0) * 0.085)), 1.0);
+                    } else {
+                        gl_FragColor = vec4(0.0);
+                    }
+                    return;
+                }
+
+                vec2 m = (u_mouse - 0.5) * 0.3;
                 vec3 ro = vec3(m.x * 1.8, 0.2 + m.y * 0.5, 0.0);
                 vec3 rd = normalize(vec3(uv.x + m.x * 0.22, uv.y + 0.16 + m.y * 0.18, 1.15));
+                vec4 mtn = texture2D(u_mtn, (screenUv - 0.5) * 0.96 + 0.5 + m * vec2(0.12, 0.08));
+                vec3 col = vec3(0.0);
 
-                vec3 sky = mix(vec3(0.03, 0.05, 0.11), vec3(0.07, 0.13, 0.24), smoothstep(-0.2, 0.8, rd.y));
+                if (mtn.a < 0.999) {
+                    vec3 sky = mix(vec3(0.03, 0.05, 0.11), vec3(0.07, 0.13, 0.24), smoothstep(-0.2, 0.8, rd.y)) * u_sky;
+                    sky += vec3(0.05, 0.09, 0.15) * exp(-abs(rd.y) * 7.0) * u_sky;
 
-                vec2 toLogo = uv - u_logo;
-                float logoDist = length(toLogo);
-                float rays = 0.5 + 0.5 * cos(atan(toLogo.y, toLogo.x) * 12.0 + u_time * 0.6);
-                float halo = exp(-logoDist * 4.2) * (0.28 + 0.10 * rays);
-                sky += vec3(1.0, 0.76, 0.28) * halo;
+                    vec2 toLogo = uv - u_logo;
+                    float rays = 0.5 + 0.5 * cos(atan(toLogo.y, toLogo.x) * 12.0 + u_time * 0.6);
+                    sky += vec3(1.0, 0.76, 0.28) * exp(-length(toLogo) * 4.2) * (0.28 + 0.10 * rays) * u_sky;
 
-                vec2 starUv = rd.xz / (rd.y + 0.45) * 20.0;
-                float st = hash(floor(starUv));
-                if (st > 0.992 && rd.y > 0.05) {
-                    float sd = length(fract(starUv) - 0.5);
-                    sky += vec3(1.0, 0.96, 0.88) * smoothstep(0.16, 0.01, sd) * (0.5 + 0.5 * sin(u_time * 3.0 + st * 90.0));
+                    if (u_stars > 0.001 && rd.y > 0.05) {
+                        vec2 starUv = rd.xz / (rd.y + 0.45) * 20.0;
+                        float st = hash(floor(starUv));
+                        if (st > clamp(1.0 - 0.008 * u_stars, 0.90, 0.9999)) {
+                            float sd = length(fract(starUv) - 0.5);
+                            sky += vec3(1.0, 0.96, 0.88) * smoothstep(0.16, 0.01, sd) * (0.5 + 0.5 * sin(u_time * 3.0 + st * 90.0)) * min(u_stars, 1.6);
+                        }
+                    }
+                    col = sky + pirateAurora(ro, rd);
                 }
+                col = col * (1.0 - mtn.a) + mtn.rgb;
 
-                vec3 col = sky + pirateAurora(ro, rd);
+                col = mix(col, vec3(0.90, 0.93, 0.98), snowfall(uv + vec2(m.x * 0.08, 0.0)));
 
-                float hill = -0.22 + fbm(vec2(rd.x * 2.8 + m.x * 0.35, 2.1)) * 0.13;
-                if (rd.y < hill) {
-                    float rim = smoothstep(hill - 0.04, hill, rd.y);
-                    vec3 ground = mix(vec3(0.02, 0.04, 0.09), vec3(0.18, 0.28, 0.45), rim * 0.6);
-                    col = ground;
-                }
+                col += sparkLayer(uv + 1.4, 3.8, -0.20, m) * 1.15;
+                col += sparkLayer(uv + 4.7, 6.2, -0.32, m) * 0.85;
 
-                for (int i = 0; i < 3; i++) {
-                    float depth = 1.0 + float(i) * 0.6;
-                    col += particleLayer(uv + float(i) * 2.1, 4.8 * depth, 0.48 / depth, u_time, m, 0) * (1.05 - float(i) * 0.22);
-                }
-                col += particleLayer(uv + 1.4, 3.8, -0.20, u_time, m, 1) * 1.15;
-                col += particleLayer(uv + 4.7, 6.2, -0.32, u_time, m, 1) * 0.85;
-
-                vec2 screenUv = gl_FragCoord.xy / u_res.xy;
                 float edge = length((screenUv - 0.5) * vec2(1.15, 1.35));
-                float frost = smoothstep(0.56, 0.98, edge + fbm(screenUv * 12.0) * 0.16);
+                float frost = smoothstep(0.56, 0.98, edge + noise(screenUv * 14.0) * 0.14);
                 col = mix(col, vec3(0.65, 0.82, 0.98), frost * 0.26);
 
                 gl_FragColor = vec4(col, 1.0);
@@ -432,20 +598,264 @@ function initBreathtaking3DScene() {
         uTime = gl.getUniformLocation(prog, 'u_time');
         uMouse = gl.getUniformLocation(prog, 'u_mouse');
         uLogo = gl.getUniformLocation(prog, 'u_logo');
+        uAurora = gl.getUniformLocation(prog, 'u_aurora');
+        uStars = gl.getUniformLocation(prog, 'u_stars');
+        uSnow = gl.getUniformLocation(prog, 'u_snow');
+        uSparks = gl.getUniformLocation(prog, 'u_sparks');
+        uSky = gl.getUniformLocation(prog, 'u_sky');
+        uMHeight = gl.getUniformLocation(prog, 'u_mheight');
+        uMCount = gl.getUniformLocation(prog, 'u_mcount');
+        uPass = gl.getUniformLocation(prog, 'u_pass');
+        gl.uniform1i(gl.getUniformLocation(prog, 'u_mtn'), 0);
+        mtnTex = gl.createTexture();
+        mtnFbo = gl.createFramebuffer();
         glReady = true;
     }
 
-    const ctx = canvas2d.getContext('2d', { alpha: true });
-    let W = (canvas2d.width = glCanvas.width = window.innerWidth);
-    let H = (canvas2d.height = glCanvas.height = window.innerHeight);
-    if (glReady) gl.viewport(0, 0, W, H);
+    const uiStyle = document.createElement('style');
+    uiStyle.textContent = `
+        #tpb-sky-dock {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 99999;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            display: none;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+        #tpb-sky-dock.visible {
+            display: flex;
+        }
+        #tpb-sky-fab {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            background: rgba(10, 16, 30, 0.78);
+            backdrop-filter: blur(14px);
+            color: #f8fafc;
+            font-size: 19px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        #tpb-sky-fab:hover {
+            transform: scale(1.08) rotate(12deg);
+            border-color: rgba(250, 204, 21, 0.7);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 15px rgba(250, 204, 21, 0.25);
+        }
+        #tpb-sky-panel {
+            width: 270px;
+            max-height: calc(100vh - 110px);
+            overflow-y: auto;
+            padding: 16px 18px;
+            border-radius: 16px;
+            background: rgba(10, 15, 28, 0.84);
+            backdrop-filter: blur(18px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            color: #f1f5f9;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            animation: tpbPanelPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #tpb-sky-panel.open {
+            display: flex;
+        }
+        @keyframes tpbPanelPop {
+            from { opacity: 0; transform: translateY(10px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .tpb-sky-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            color: #fbbf24;
+        }
+        .tpb-sky-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .tpb-sky-lbl {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+        .tpb-sky-val {
+            color: #34d399;
+            font-family: monospace;
+            font-weight: 700;
+        }
+        .tpb-sky-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.15);
+            outline: none;
+            cursor: pointer;
+        }
+        .tpb-sky-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 2px solid #0f172a;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .tpb-sky-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        .tpb-sky-slider::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 2px solid #0f172a;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+            cursor: pointer;
+        }
+        #tpb-sky-reset {
+            margin-top: 4px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+        #tpb-sky-reset:hover {
+            background: rgba(220, 38, 38, 0.35);
+            border-color: rgba(248, 113, 113, 0.6);
+        }
+    `;
+    document.head.appendChild(uiStyle);
 
-    window.addEventListener('resize', () => {
-        W = canvas2d.width = glCanvas.width = window.innerWidth;
-        H = canvas2d.height = glCanvas.height = window.innerHeight;
-        if (glReady) gl.viewport(0, 0, W, H);
-    }, { passive: true });
-        let lastTheme = null;
+    const cssLang = getComputedStyle(document.documentElement)
+        .getPropertyValue('--tpb-lang').replace(/['"]/g, '').trim().toUpperCase();
+    const isBg = cssLang === 'BG' || (cssLang !== 'EN' && document.body.innerText.includes('Описание'));
+
+    const controlsMeta = [
+        { key: 'aurora', label: isBg ? '🌌 Северно сияние' : '🌌 Aurora Borealis', min: 0, max: 2.5, step: 0.05, unit: '%' },
+        { key: 'stars',  label: isBg ? '✨ Звезди' : '✨ Stars', min: 0, max: 2.5, step: 0.05, unit: '%' },
+        { key: 'snow',   label: isBg ? '❄️ Снежинки' : '❄️ Snowflakes', min: 0, max: 2.5, step: 0.05, unit: '%' },
+        { key: 'mheight', label: isBg ? '🏔️ Височина на планините' : '🏔️ Mountain Height', min: 0.2, max: 1.4, step: 0.05, unit: '%' },
+        { key: 'mcount',  label: isBg ? '⛰️ Брой планини' : '⛰️ Mountain Amount', min: 0, max: 2.0, step: 0.05, unit: '%' },
+        { key: 'sparks', label: isBg ? '🔥 Златни искри' : '🔥 Golden Sparks', min: 0, max: 2.5, step: 0.05, unit: '%' },
+        { key: 'sky',    label: isBg ? '🌠 Яркост на небето' : '🌠 Sky & Halo', min: 0.2, max: 2.0, step: 0.05, unit: '%' },
+        { key: 'speed',  label: isBg ? '⚡ Скорост' : '⚡ Speed', min: 0, max: 2.5, step: 0.1, unit: 'x' }
+    ];
+
+    const dock = document.createElement('div');
+    dock.id = 'tpb-sky-dock';
+
+    const panel = document.createElement('div');
+    panel.id = 'tpb-sky-panel';
+    panel.innerHTML = `
+        <div class="tpb-sky-head">
+            <span>${isBg ? '🎛️ Настройки на небето' : '🎛️ Sky & Atmosphere'}</span>
+        </div>
+    `;
+
+    controlsMeta.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'tpb-sky-row';
+        const displayVal = item.unit === '%' ? `${Math.round(sceneCfg[item.key] * 100)}%` : `${sceneCfg[item.key].toFixed(1)}x`;
+
+        row.innerHTML = `
+            <div class="tpb-sky-lbl">
+                <span>${item.label}</span>
+                <span class="tpb-sky-val" id="tpb-val-${item.key}">${displayVal}</span>
+            </div>
+            <input type="range" class="tpb-sky-slider" id="tpb-rng-${item.key}"
+                min="${item.min}" max="${item.max}" step="${item.step}" value="${sceneCfg[item.key]}">
+        `;
+
+        const slider = row.querySelector('input');
+        const valSpan = row.querySelector('.tpb-sky-val');
+        slider.addEventListener('input', () => {
+            const v = parseFloat(slider.value);
+            sceneCfg[item.key] = v;
+            valSpan.textContent = item.unit === '%' ? `${Math.round(v * 100)}%` : `${v.toFixed(1)}x`;
+            saveCfg();
+        });
+
+        panel.appendChild(row);
+    });
+
+    const resetBtn = document.createElement('button');
+    resetBtn.id = 'tpb-sky-reset';
+    resetBtn.type = 'button';
+    resetBtn.textContent = isBg ? '↺ По подразбиране (100%)' : '↺ Reset to Default';
+    resetBtn.addEventListener('click', () => {
+        sceneCfg = { ...DEFAULT_CFG };
+        saveCfg();
+        controlsMeta.forEach(item => {
+            const sl = panel.querySelector(`#tpb-rng-${item.key}`);
+            const sp = panel.querySelector(`#tpb-val-${item.key}`);
+            if (sl) sl.value = sceneCfg[item.key];
+            if (sp) sp.textContent = item.unit === '%' ? '100%' : '1.0x';
+        });
+    });
+    panel.appendChild(resetBtn);
+
+    const fab = document.createElement('button');
+    fab.id = 'tpb-sky-fab';
+    fab.type = 'button';
+    fab.title = isBg ? 'Настройки на нощното небе' : 'Customize Night Sky';
+    fab.textContent = '🌌';
+    fab.addEventListener('click', (e) => {
+        e.stopPropagation();
+        panel.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!dock.contains(e.target)) {
+            panel.classList.remove('open');
+        }
+    });
+
+    dock.appendChild(panel);
+    dock.appendChild(fab);
+    document.body.appendChild(dock);
+
+    const ctx = canvas2d.getContext('2d', { alpha: true });
+    const GL_SCALE = 0.75;
+    let W = 0, H = 0;
+    function fitCanvases() {
+        W = canvas2d.width = window.innerWidth;
+        H = canvas2d.height = window.innerHeight;
+        glCanvas.width = Math.round(W * GL_SCALE);
+        glCanvas.height = Math.round(H * GL_SCALE);
+        if (glReady) gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    }
+    fitCanvases();
+
+    window.addEventListener('resize', fitCanvases, { passive: true });
+
+    let lastTheme = null;
     let isXmasGlobal = false;
     let motionEnabled = true;
 
@@ -472,11 +882,14 @@ function initBreathtaking3DScene() {
             glCanvas.style.opacity = '1';
             canvas2d.style.opacity = '0';
             orbElements.forEach(o => (o.el.style.opacity = '0'));
+            dock.classList.add('visible');
         } else {
             stage.style.background = 'linear-gradient(160deg, #ffffff 0%, #f1f6f4 55%, #e3ede8 100%)';
             glCanvas.style.opacity = '0';
             canvas2d.style.opacity = '1';
             orbElements.forEach(o => (o.el.style.opacity = '1'));
+            dock.classList.remove('visible');
+            panel.classList.remove('open');
         }
     }
 
@@ -520,33 +933,77 @@ function initBreathtaking3DScene() {
     let shaderClock = 0;
     let lastFrameTime = performance.now();
 
+    function updateMountains() {
+        const mw = Math.min(W, 1920);
+        const mh = Math.round(H * mw / (W || 1));
+        const key = [mw, mh, sceneCfg.mheight, sceneCfg.mcount, sceneCfg.aurora, sceneCfg.sky].join('|');
+        if (key === mtnKey) return;
+        mtnKey = key;
+
+        gl.bindTexture(gl.TEXTURE_2D, null);
+        gl.bindTexture(gl.TEXTURE_2D, mtnTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, mw, mh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, mtnFbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mtnTex, 0);
+        gl.bindTexture(gl.TEXTURE_2D, null);
+
+        gl.viewport(0, 0, mw, mh);
+        gl.uniform2f(uRes, mw, mh);
+        gl.uniform1f(uPass, 1);
+        gl.uniform1f(uMHeight, sceneCfg.mheight);
+        gl.uniform1f(uMCount, sceneCfg.mcount);
+        gl.uniform1f(uAurora, sceneCfg.aurora);
+        gl.uniform1f(uSky, sceneCfg.sky);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.bindTexture(gl.TEXTURE_2D, mtnTex);
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    }
+
+    let logoX = 0.0, logoY = 0.36;
+    function updateLogo() {
+        const logoEl = document.querySelector('header img, #logo img, img[src*="tpb"], a[href="/"] img, header a');
+        if (!logoEl) return;
+        const rect = logoEl.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+            logoX = (rect.left + rect.width * 0.5 - 0.5 * W) / (H || 1);
+            logoY = (0.5 * H - rect.top - rect.height * 0.5) / (H || 1);
+        }
+    }
+    updateLogo();
+    setInterval(updateLogo, 500);
+
     function renderScene(now) {
+        if (now - lastFrameTime < 15) {
+            requestAnimationFrame(renderScene);
+            return;
+        }
         const dt = Math.min(0.05, (now - lastFrameTime) * 0.001);
         lastFrameTime = now;
 
         if (isXmasGlobal && glReady) {
             if (motionEnabled) {
-                shaderClock += dt;
+                shaderClock += dt * sceneCfg.speed;
                 normMx += (normTx - normMx) * 0.05;
                 normMy += (normTy - normMy) * 0.05;
             }
 
-            let lx = 0.0, ly = 0.36;
-            const logoEl = document.querySelector('header img, #logo img, img[src*="tpb"], a[href="/"] img, header a');
-            if (logoEl) {
-                const rect = logoEl.getBoundingClientRect();
-                if (rect.width > 0 && rect.height > 0) {
-                    const centerX = rect.left + rect.width * 0.5;
-                    const centerY = rect.top + rect.height * 0.5;
-                    lx = (centerX - 0.5 * W) / (H || 1);
-                    ly = ((H - centerY) - 0.5 * H) / (H || 1);
-                }
-            }
-
-            gl.uniform2f(uRes, W, H);
+            updateMountains();
+            gl.uniform2f(uRes, glCanvas.width, glCanvas.height);
+            gl.uniform1f(uPass, 0);
             gl.uniform1f(uTime, shaderClock);
             gl.uniform2f(uMouse, normMx, normMy);
-            gl.uniform2f(uLogo, lx, ly);
+            gl.uniform2f(uLogo, logoX, logoY);
+            gl.uniform1f(uAurora, sceneCfg.aurora);
+            gl.uniform1f(uStars, sceneCfg.stars);
+            gl.uniform1f(uSnow, sceneCfg.snow);
+            gl.uniform1f(uSparks, sceneCfg.sparks);
+            gl.uniform1f(uSky, sceneCfg.sky);
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         } else {
             ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -563,8 +1020,7 @@ function initBreathtaking3DScene() {
                     s.angle += s.spin;
 
                     if (s.y < -60) { s.y = H + 60; s.x = Math.random() * W; }
-                    if (s.x < -60) s.x = W + 60;
-                    if (s.x > W + 60) s.x = -60;
+                    if (s.x < -60) { s.x = W + 60; s.x = -60; }
 
                     const cos = Math.cos(s.angle);
                     const sin = Math.sin(s.angle);
@@ -658,216 +1114,8 @@ function initBreathtaking3DScene() {
     requestAnimationFrame(renderScene);
 }
 
-initBreathtaking3DScene();
-
-/* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
-
-function initQuickPreviewCard() {
-        if (document.getElementById('tpb-quick-preview')) return;
-
-        const card = document.createElement('div');
-        card.id = 'tpb-quick-preview';
-        document.body.appendChild(card);
-
-        let hoverTimer = null;
-
-        const hwProfile = (() => {
-            const cores = navigator.hardwareConcurrency || 4;
-            const ram = navigator.deviceMemory || 4;
-            let gpu = '';
-
-            try {
-                const canvas = document.createElement('canvas');
-                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-                if (gl) {
-                    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-                    gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
-                }
-            } catch {}
-
-            const gpuUpper = (gpu || '').toUpperCase();
-            const isHighEndGPU = /(RTX\s*\d{3}|RX\s*\d{3}|APPLE M\s*(PRO|MAX|ULTRA))/i.test(gpuUpper);
-            const isDiscreteGPU = /(RTX|GTX|RADEON RX|RADEON PRO|ARC A\d|APPLE M[1-9]|QUADRO)/i.test(gpuUpper);
-            const isModernIGPU = /(IRIS XE|RADEON GRAPHICS|UHD GRAPHICS 7|VEGA)/i.test(gpuUpper);
-
-            let powerScore = 40;
-            if (cores >= 20) powerScore += 45;
-            else if (cores >= 12) powerScore += 32;
-            else if (cores >= 8) powerScore += 22;
-            else if (cores >= 6) powerScore += 12;
-            else if (cores <= 2) powerScore -= 15;
-
-            if (ram >= 8) powerScore += 15;
-            else if (ram <= 2) powerScore -= 12;
-
-            if (isHighEndGPU) powerScore += 50;
-            else if (isDiscreteGPU) powerScore += 32;
-            else if (isModernIGPU) powerScore += 12;
-            else if (/INTEL.*HD|SOFTWARE|SWIFTSHADER|LLVMPIPE/i.test(gpuUpper)) powerScore -= 15;
-
-            return {
-                cores,
-                ram,
-                gpu: gpu || 'Standard GPU',
-                powerScore: Math.max(25, Math.min(150, powerScore))
-            };
-        })();
-
-        function isPreviewEnabled() {
-            const val = getComputedStyle(document.documentElement)
-                .getPropertyValue('--tpb-preview')
-                .replace(/['"]/g, '')
-                .trim();
-            return val === '1';
-        }
-
-        function getLang() {
-            const val = getComputedStyle(document.documentElement)
-                .getPropertyValue('--tpb-lang')
-                .replace(/['"]/g, '')
-                .trim();
-            return val === 'BG' ? 'BG' : 'EN';
-        }
-
-        function parseToGiB(sizeText) {
-            const match = sizeText.replace(/\u00a0/g, ' ').match(/([\d.,]+)\s*(KiB|MiB|GiB|TiB|KB|MB|GB|TB)/i);
-            if (!match) return 0;
-
-            const num = parseFloat(match[1].replace(',', '.'));
-            const unit = match[2].toUpperCase();
-
-            if (unit.startsWith('T')) return num * 1024;
-            if (unit.startsWith('G')) return num;
-            if (unit.startsWith('M')) return num / 1024;
-            if (unit.startsWith('K')) return num / (1024 * 1024);
-            return 0;
-        }
-
-        function evaluateHardwareLoad(title, sizeText, categoryText, isBG) {
-            const upper = title.toUpperCase();
-            const catUpper = (categoryText || '').toUpperCase();
-            const gib = parseToGiB(sizeText);
-
-            const isVideo = /VIDEO|MOVIE|TV|PORN|ФИЛМ|СЕРИАЛ|ВИДЕО|4K|HD/.test(catUpper);
-
-            if (!isVideo) {
-                return {
-                    hasMeter: false,
-                    pct: 0,
-                    tierClass: 'no-meter',
-                    label: categoryText || (isBG ? 'Файл' : 'File')
-                };
-            }
-
-            let fileDemand = 12;
-            if (/8K|4320P/.test(upper)) fileDemand += 55;
-            else if (/2160P|4K|UHD/.test(upper)) fileDemand += 28;
-            else if (/1080P/.test(upper)) fileDemand += 10;
-
-            if (/REMUX/.test(upper)) fileDemand += 20;
-            if (/HEVC|H\.?265|X265|AV1/.test(upper)) fileDemand += 12;
-            if (/\bHDR\b|HDR10|DOLBY\.?VISION|\bDV\b|10BIT/.test(upper)) fileDemand += 6;
-
-            fileDemand += Math.min(45, gib * 0.55);
-
-            const loadPct = Math.max(18, Math.min(96, Math.round((fileDemand / hwProfile.powerScore) * 58)));
-
-            if (loadPct >= 72) {
-                return {
-                    hasMeter: true,
-                    pct: loadPct,
-                    tierClass: 'load-high',
-                    label: isBG ? `🔥 Тежък за GPU/CPU (${loadPct}%)` : `🔥 Heavy Playback (${loadPct}%)`
-                };
-            }
-            if (loadPct >= 45) {
-                return {
-                    hasMeter: true,
-                    pct: loadPct,
-                    tierClass: 'load-mid',
-                    label: isBG ? `⚡ Средно натоварване (${loadPct}%)` : `⚡ Moderate Playback (${loadPct}%)`
-                };
-            }
-            return {
-                hasMeter: true,
-                pct: loadPct,
-                tierClass: 'load-low',
-                label: isBG ? `✅ Лесен за възпроизвеждане (${loadPct}%)` : `✅ Smooth Playback (${loadPct}%)`
-            };
-        }
-
-        function positionCard(e) {
-            const pad = 18;
-            const rect = card.getBoundingClientRect();
-            const w = rect.width || 430;
-            const h = rect.height || 110;
-
-            let left = e.clientX + pad;
-            let top = e.clientY + pad;
-
-            if (left + w > window.innerWidth - 12) left = e.clientX - w - pad;
-            if (top + h > window.innerHeight - 12) top = Math.max(12, window.innerHeight - h - 12);
-
-            card.style.left = `${left}px`;
-            card.style.top = `${top}px`;
-        }
-
-        document.addEventListener('mouseover', (e) => {
-            if (!isPreviewEnabled()) return;
-            const link = e.target.closest('#torrents li.list-entry .item-title a, #torrents li.list-entry a[href*="description.php"]');
-            if (!link) return;
-
-            clearTimeout(hoverTimer);
-
-            const row = link.closest('li.list-entry');
-            const title = link.textContent.trim();
-            const category = row?.querySelector('.item-type')?.textContent.trim() || '';
-            const sizeCell = row?.querySelector('.item-size');
-            const size = sizeCell?.dataset.origSize || sizeCell?.textContent.trim() || '';
-            const isBG = getLang() === 'BG';
-
-            const hwEval = evaluateHardwareLoad(title, size, category, isBG);
-
-            const meta = [
-                size,
-                hwEval.label
-            ].filter(Boolean);
-
-            hoverTimer = setTimeout(() => {
-                if (!isPreviewEnabled()) return;
-                positionCard(e);
-
-                card.classList.remove('load-low', 'load-mid', 'load-high', 'no-meter');
-                card.classList.add(hwEval.tierClass);
-                if (hwEval.hasMeter) {
-                    card.style.setProperty('--qp-load', `${hwEval.pct}%`);
-                }
-
-                const badgesHtml = meta.map((m, idx) =>
-                    `<span class="qp-badge ${idx === 0 ? 'accent' : ''}" data-text="${m}">${m}</span>`
-                ).join('');
-
-                card.innerHTML = `
-                    <div class="qp-title">${title}</div>
-                    <div class="qp-badges">${badgesHtml}</div>
-                `;
-                card.classList.add('visible');
-            }, 220);
-        });
-
-        document.addEventListener('mousemove', (e) => {
-            if (card.classList.contains('visible')) positionCard(e);
-        }, { passive: true });
-
-        document.addEventListener('mouseout', (e) => {
-            const link = e.target.closest('#torrents li.list-entry .item-title a, #torrents li.list-entry a[href*="description.php"]');
-            if (!link) return;
-            clearTimeout(hoverTimer);
-            card.classList.remove('visible');
-        });
-    }
-
-    initQuickPreviewCard();
+if (document.body) initBreathtaking3DScene();
+else document.addEventListener('DOMContentLoaded', initBreathtaking3DScene);
 
 /* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
 
@@ -1317,71 +1565,57 @@ function blockFakeTabTitle() {
 /* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
 
 function initDetailsPageUpgrade() {
-        const magnets = Array.from(document.querySelectorAll('a[href^="magnet:"]'));
-        if (!magnets.length) return;
+    if (document.getElementById('tpb-health-card')) return;
 
-        const isBG = () => {
-            const txt = document.body.innerText || '';
-            return txt.includes('Сийдъри:') || txt.includes('Свали този торент') || localStorage.getItem('tpb_lang') === 'bg';
-        };
+    const magnets = Array.from(document.querySelectorAll('a[href^="magnet:"]'));
+    if (!magnets.length) return;
 
-        const labelText = isBG() ? 'Здраве на торента' : 'Torrent Health';
-        const tipText = isBG()
-            ? 'Оценката се изчислява на база общия брой сийдъри и натоварването от лийчъри.'
-            : 'Score is calculated based on total active seeders and leecher load.';
+    const pageText = document.body.innerText || '';
+    const isBG = pageText.includes('Сийдъри:') || pageText.includes('Свали този торент') || localStorage.getItem('tpb_lang') === 'bg';
 
-        const existingCard = document.getElementById('tpb-health-card');
+    const labelText = isBG ? 'Здраве на торента' : 'Torrent Health';
+    const tipText = isBG
+        ? 'Оценката се изчислява на база общия брой сийдъри и натоварването от лийчъри.'
+        : 'Score is calculated based on total active seeders and leecher load.';
 
-        if (existingCard) {
-            const lbl = existingCard.querySelector('.tpb-health-label');
-            const tip = existingCard.querySelector('.tpb-health-tooltip');
-            if (lbl && lbl.textContent !== labelText) lbl.textContent = labelText;
-            if (tip && tip.textContent !== tipText) tip.textContent = tipText;
-            return;
+    const topMagnet = magnets[0];
+    const seedMatch = pageText.match(/(?:Сийдъри|Seeders):\s*(\d+)/i);
+    const leechMatch = pageText.match(/(?:Лийчъри|Leechers):\s*(\d+)/i);
+
+    if (topMagnet && seedMatch && leechMatch) {
+        const seeds = parseInt(seedMatch[1], 10);
+        const leech = parseInt(leechMatch[1], 10);
+
+        let pct = 0;
+        if (seeds > 0) {
+            const seedVolume = Math.min(1, Math.log10(seeds + 1) / Math.log10(5000));
+            const ratioScore = seeds / (seeds + leech);
+            pct = Math.round((seedVolume * 0.85 + ratioScore * 0.15) * 100);
+            pct = Math.min(100, Math.max(5, pct));
         }
 
-        const topMagnet = magnets[0];
-        if (topMagnet) {
-            const pageText = document.body.innerText || '';
-            const seedMatch = pageText.match(/(?:Сийдъри|Seeders):\s*(\d+)/i);
-            const leechMatch = pageText.match(/(?:Лийчъри|Leechers):\s*(\d+)/i);
+        const level = pct < 35 ? 'low' : (pct < 75 ? 'mid' : 'high');
 
-            if (seedMatch && leechMatch) {
-                const seeds = parseInt(seedMatch[1], 10);
-                const leech = parseInt(leechMatch[1], 10);
+        const card = document.createElement('div');
+        card.id = 'tpb-health-card';
+        card.dataset.health = level;
+        card.innerHTML = `
+            <div class="tpb-health-header">
+                <span class="tpb-health-label">${labelText}</span>
+                <span class="tpb-health-pct">${pct}%</span>
+            </div>
+            <div class="tpb-health-track">
+                <div class="tpb-health-fill" style="width: ${pct}%;"></div>
+            </div>
+            <div class="tpb-health-tooltip">${tipText}</div>
+        `;
 
-                let pct = 0;
-                if (seeds > 0) {
-                    const seedVolume = Math.min(1, Math.log10(seeds + 1) / Math.log10(5000));
-                    const ratioScore = seeds / (seeds + leech);
-                    pct = Math.round((seedVolume * 0.85 + ratioScore * 0.15) * 100);
-                    pct = Math.min(100, Math.max(5, pct));
-                }
-
-                const level = pct < 35 ? 'low' : (pct < 75 ? 'mid' : 'high');
-
-                const card = document.createElement('div');
-                card.id = 'tpb-health-card';
-                card.dataset.health = level;
-                card.innerHTML = `
-                    <div class="tpb-health-header">
-                        <span class="tpb-health-label">${labelText}</span>
-                        <span class="tpb-health-pct">${pct}%</span>
-                    </div>
-                    <div class="tpb-health-track">
-                        <div class="tpb-health-fill" style="width: ${pct}%;"></div>
-                    </div>
-                    <div class="tpb-health-tooltip">${tipText}</div>
-                `;
-
-                topMagnet.parentNode.insertBefore(card, topMagnet);
-            }
-        }
+        topMagnet.parentNode.insertBefore(card, topMagnet);
     }
+}
 
-    initDetailsPageUpgrade();
-    setTimeout(initDetailsPageUpgrade, 700);
-    setInterval(initDetailsPageUpgrade, 1000);
+initDetailsPageUpgrade();
+setTimeout(initDetailsPageUpgrade, 700);
 
 /* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
 
@@ -1533,7 +1767,7 @@ function initAuthorCreditBadge() {
                     '<div class="tpb-am-tags">' +
                         '<span>Stylus CSS</span>' +
                         '<span>Tampermonkey JS</span>' +
-                        '<span>v4.1</span>' +
+                        '<span>v4.5</span>' +
                     '</div>' +
                 '</div>';
 
@@ -2279,34 +2513,28 @@ setTimeout(() => {
 /* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
 
 (function initBootLoaderGate() {
+    if (window.top !== window.self) return;
     if (document.getElementById('tpb-boot-overlay')) return;
 
-    function hideWarningBanner() {
-        const nodes = document.querySelectorAll('font, div, span, p, b, strong, center');
-        for (const el of nodes) {
-            if (el.children.length <= 1 && /blocking important javascript components/i.test(el.textContent)) {
-                el.style.setProperty('display', 'none', 'important');
-            }
-        }
-    }
+    const root = document.documentElement;
+    const savedLang = localStorage.getItem('tpb-boot-lang');
+    const isBg = savedLang ? savedLang === 'BG' : navigator.language.toLowerCase().startsWith('bg');
 
-    function isPageReady() {
-        if (location.pathname.includes('top.php')) {
-            return document.querySelectorAll('.category_list a').length > 0;
+    const style = document.createElement('style');
+    style.textContent = `
+        #tpb-boot-overlay {
+            position: fixed; inset: 0; z-index: 2147483647;
+            display: flex; align-items: center; justify-content: center;
+            background: #070b14; color: #f1f5f9;
+            font: 600 13px "Segoe UI", system-ui, sans-serif;
+            transition: opacity .35s ease;
         }
-        if (location.pathname.includes('search') || location.pathname.includes('browse') || location.pathname.includes('top')) {
-            return document.querySelectorAll('#torrents .list-entry:not(.list-header), table tbody tr').length > 0;
-        }
-        if (location.pathname.includes('description')) {
-            const title = document.getElementById('title');
-            return Boolean(title && title.textContent.trim().length > 0);
-        }
-        return document.readyState === 'complete';
-    }
-
-    const cssLang = getComputedStyle(document.documentElement)
-        .getPropertyValue('--tpb-lang').replace(/['"]/g, '').trim().toUpperCase();
-    const isBg = cssLang === 'BG' || (cssLang !== 'EN' && navigator.language.toLowerCase().startsWith('bg'));
+        #tpb-boot-overlay.done { opacity: 0; pointer-events: none; }
+        #tpb-boot-overlay .tpb-boot-card { width: min(320px, 80vw); }
+        #tpb-boot-overlay .tpb-boot-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        #tpb-boot-overlay .tpb-boot-track { height: 6px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.15); }
+        #tpb-boot-overlay .tpb-boot-fill { height: 100%; width: 15%; background: #fbbf24; transition: width .15s ease; }
+    `;
 
     const overlay = document.createElement('div');
     overlay.id = 'tpb-boot-overlay';
@@ -2316,51 +2544,78 @@ setTimeout(() => {
                 <span>${isBg ? 'Зареждане на системата...' : 'Loading system...'}</span>
                 <span class="tpb-boot-pct">15%</span>
             </div>
-            <div class="tpb-boot-track">
-                <div class="tpb-boot-fill"></div>
-            </div>
+            <div class="tpb-boot-track"><div class="tpb-boot-fill"></div></div>
         </div>
     `;
-    (document.body || document.documentElement).appendChild(overlay);
+    root.appendChild(style);
+    root.appendChild(overlay);
 
     const fill = overlay.querySelector('.tpb-boot-fill');
     const pctEl = overlay.querySelector('.tpb-boot-pct');
     let progress = 15;
-    let finished = false;
+    let finishing = false;
 
-    function finishBoot() {
-        if (finished) return;
-        finished = true;
+    function setProgress(value) {
+        fill.style.width = value + '%';
+        pctEl.textContent = value + '%';
+    }
+
+    function hideWarningBanner() {
+        for (const el of document.querySelectorAll('font, div, span, p, b, strong, center')) {
+            if (el.children.length <= 1 && /blocking important javascript components/i.test(el.textContent)) {
+                el.style.setProperty('display', 'none', 'important');
+            }
+        }
+    }
+
+    function isContentReady() {
+        if (document.readyState === 'loading') return false;
+        const path = location.pathname;
+        if (path.includes('top.php')) {
+            return document.querySelector('.category_list a') !== null;
+        }
+        if (path.includes('search') || path.includes('browse') || path.includes('top')) {
+            return document.querySelector('#torrents .list-entry:not(.list-header), table tbody tr') !== null;
+        }
+        if (path.includes('description')) {
+            const title = document.getElementById('title');
+            return Boolean(title && title.textContent.trim());
+        }
+        return true;
+    }
+
+    function finish() {
+        if (finishing) return;
+        finishing = true;
+        clearInterval(ticker);
+        clearTimeout(failsafe);
         hideWarningBanner();
-        fill.style.width = '100%';
-        pctEl.textContent = '100%';
-        setTimeout(() => {
-            overlay.classList.add('done');
-            setTimeout(() => overlay.remove(), 350);
-        }, 160);
+        setProgress(100);
+
+        const lang = getComputedStyle(root).getPropertyValue('--tpb-lang').replace(/['"]/g, '').trim().toUpperCase();
+        if (lang) localStorage.setItem('tpb-boot-lang', lang);
+
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            setTimeout(() => {
+                overlay.classList.add('done');
+                setTimeout(() => { overlay.remove(); style.remove(); }, 400);
+            }, 200);
+        }));
     }
 
     const ticker = setInterval(() => {
-        if (finished) return;
         hideWarningBanner();
-
-        if (isPageReady()) {
-            clearInterval(ticker);
-            finishBoot();
+        if (isContentReady() && document.getElementById('tpb-3d-stage')) {
+            finish();
             return;
         }
-
         if (progress < 90) {
-            progress += Math.max(2, Math.round((90 - progress) * 0.22));
-            fill.style.width = progress + '%';
-            pctEl.textContent = progress + '%';
+            progress += Math.max(1, Math.round((90 - progress) * 0.12));
+            setProgress(progress);
         }
     }, 80);
 
-    setTimeout(() => {
-        clearInterval(ticker);
-        finishBoot();
-    }, 3500);
+    const failsafe = setTimeout(finish, 8000);
 })();
 
 /* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
@@ -2379,24 +2634,13 @@ setTimeout(() => {
             return cssLang === 'BG' || (cssLang !== 'EN' && document.body.innerText.includes('Категория'));
         }
 
+        const isBg = checkIsBg();
         const dnToggle = document.createElement('div');
         dnToggle.id = 'tpb-density-toggle';
         dnToggle.innerHTML = `
-            <button class="tpb-dn-btn active" data-density="7"></button>
-            <button class="tpb-dn-btn" data-density="10"></button>
+            <button class="tpb-dn-btn active" data-density="7">${isBg ? '⇒ 7 (Норм.)' : '⇒ 7 (Norm)'}</button>
+            <button class="tpb-dn-btn" data-density="10">${isBg ? '⇶ 10 (Доп.)' : '⇶ 10 (More)'}</button>
         `;
-
-        let lastLang = null;
-        function syncLang() {
-            const isBg = checkIsBg();
-            if (lastLang === isBg) return;
-            lastLang = isBg;
-            dnToggle.querySelector('[data-density="7"]').textContent = isBg ? '⇒ 7 (Норм.)' : '⇒ 7 (Norm)';
-            dnToggle.querySelector('[data-density="10"]').textContent = isBg ? '⇶ 10 (Доп.)' : '⇶ 10 (More)';
-        }
-
-        syncLang();
-        setInterval(syncLang, 500);
 
         rightToggle.parentElement.insertBefore(dnToggle, rightToggle);
 
@@ -2426,291 +2670,272 @@ setTimeout(() => {
 /* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
 
 function initVoiceSearch() {
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognition) return;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
 
-        const searchInput = document.querySelector('body#home input[name="q"], section.col-center > form[action="/search.php"] input[type="search"]');
-        if (!searchInput || document.querySelector('.tpb-voice-btn')) return;
+    const searchInput = document.querySelector('body#home input[name="q"], section.col-center > form[action="/search.php"] input[type="search"]');
+    if (!searchInput || document.querySelector('.tpb-voice-btn')) return;
 
-        const host = searchInput.parentElement;
-        if (!host) return;
-        if (getComputedStyle(host).position === 'static') {
-            host.style.position = 'relative';
-        }
-
-        const micBtn = document.createElement('button');
-        micBtn.type = 'button';
-        micBtn.className = 'tpb-voice-btn';
-        micBtn.innerHTML = `
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                <line x1="12" y1="19" x2="12" y2="22"></line>
-            </svg>
-        `;
-
-        const selectEl = host.querySelector('select');
-        if (selectEl) {
-            micBtn.style.setProperty('right', (selectEl.offsetWidth + 14) + 'px', 'important');
-            searchInput.style.setProperty('padding-right', '38px', 'important');
-        }
-
-        host.appendChild(micBtn);
-
-        const recognition = new SpeechRecognition();
-        recognition.interimResults = true;
-        recognition.maxAlternatives = 1;
-
-        let isListening = false;
-        let finalTranscript = '';
-
-        function updateMicTooltip() {
-            const isBG = getStylusLang() === 'BG';
-            micBtn.title = isBG ? 'Гласово търсене' : 'Voice Search';
-        }
-        updateMicTooltip();
-        setInterval(updateMicTooltip, 1000);
-
-        micBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-
-            if (isListening) {
-                recognition.stop();
-                return;
-            }
-
-            const isBG = getStylusLang() === 'BG';
-            recognition.lang = 'en-US';
-            finalTranscript = '';
-            searchInput.value = '';
-            searchInput.placeholder = isBG ? 'Говори сега...' : 'Speak now...';
-
-            try {
-                recognition.start();
-                isListening = true;
-                micBtn.classList.add('listening');
-            } catch {}
-        });
-
-        recognition.onresult = (event) => {
-            let interim = '';
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-                const transcript = event.results[i][0].transcript;
-                if (event.results[i].isFinal) {
-                    finalTranscript += transcript;
-                } else {
-                    interim += transcript;
-                }
-            }
-            searchInput.value = (finalTranscript || interim).trim();
-        };
-
-        recognition.onend = () => {
-            isListening = false;
-            micBtn.classList.remove('listening');
-            const isBG = getStylusLang() === 'BG';
-            searchInput.placeholder = isBG ? 'Пиратско търсене' : 'Pirate Search';
-
-            if (searchInput.value.trim().length > 0) {
-                const form = searchInput.closest('form');
-                if (form) form.submit();
-            }
-        };
-
-        recognition.onerror = () => {
-            isListening = false;
-            micBtn.classList.remove('listening');
-            const isBG = getStylusLang() === 'BG';
-            searchInput.placeholder = isBG ? 'Пиратско търсене' : 'Pirate Search';
-        };
+    const host = searchInput.parentElement;
+    if (!host) return;
+    if (getComputedStyle(host).position === 'static') {
+        host.style.position = 'relative';
     }
 
-    initVoiceSearch();
-    setTimeout(initVoiceSearch, 500);
+    const isBG = getStylusLang() === 'BG';
+    const defaultPlaceholder = isBG ? 'Пиратско търсене' : 'Pirate Search';
+
+    const micBtn = document.createElement('button');
+    micBtn.type = 'button';
+    micBtn.className = 'tpb-voice-btn';
+    micBtn.title = isBG ? 'Гласово търсене' : 'Voice Search';
+    micBtn.innerHTML = `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+        </svg>
+    `;
+
+    const selectEl = host.querySelector('select');
+    if (selectEl) {
+        micBtn.style.setProperty('right', (selectEl.offsetWidth + 14) + 'px', 'important');
+        searchInput.style.setProperty('padding-right', '38px', 'important');
+    }
+
+    host.appendChild(micBtn);
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    let isListening = false;
+    let finalTranscript = '';
+
+    micBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (isListening) {
+            recognition.stop();
+            return;
+        }
+
+        finalTranscript = '';
+        searchInput.value = '';
+        searchInput.placeholder = isBG ? 'Говори сега...' : 'Speak now...';
+
+        try {
+            recognition.start();
+            isListening = true;
+            micBtn.classList.add('listening');
+        } catch {}
+    });
+
+    recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+                finalTranscript += transcript;
+            } else {
+                interim += transcript;
+            }
+        }
+        searchInput.value = (finalTranscript || interim).trim();
+    };
+
+    recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove('listening');
+        searchInput.placeholder = defaultPlaceholder;
+
+        if (searchInput.value.trim().length > 0) {
+            const form = searchInput.closest('form');
+            if (form) form.submit();
+        }
+    };
+
+    recognition.onerror = () => {
+        isListening = false;
+        micBtn.classList.remove('listening');
+        searchInput.placeholder = defaultPlaceholder;
+    };
+}
+
+initVoiceSearch();
+setTimeout(initVoiceSearch, 500);
 
 /* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
 
 function initTop100Deck() {
-        const isTopPage = location.pathname.includes('top.php');
-        const isBrowsePage = location.pathname.includes('browse.php');
-        if (!isTopPage && !isBrowsePage) return;
-        if (document.getElementById('tpb-top100-deck')) return;
+    const isTopPage = location.pathname.includes('top.php');
+    const isBrowsePage = location.pathname.includes('browse.php');
+    if (!isTopPage && !isBrowsePage) return;
+    if (document.getElementById('tpb-top100-deck')) return;
 
-        const lists = document.querySelectorAll('.category_list');
-        if (!lists.length) return;
+    const lists = document.querySelectorAll('.category_list');
+    if (!lists.length) return;
 
-        const icons = {
-            'all': '🔥', '100': '🎵', '200': '🎬',
-            '300': '💻', '400': '🎮', '500': '🔞', '600': '📦'
-        };
+    const icons = {
+        'all': '🔥', '100': '🎵', '200': '🎬',
+        '300': '💻', '400': '🎮', '500': '🔞', '600': '📦'
+    };
 
-        const catDictBG = {
-            "total top100": "Общ Топ 100",
-            "audio": "Аудио",
-            "video": "Видео",
-            "applications": "Приложения",
-            "games": "Игри",
-            "porn": "Порно",
-            "other": "Други",
-            "music": "Музика",
-            "audio books": "Аудиокниги",
-            "sound clips": "Звукови клипове",
-            "flac": "FLAC (Без загуба)",
-            "movies": "Филми",
-            "movies dvdr": "Филми DVDR",
-            "music videos": "Музикални клипове",
-            "movie clips": "Филмови откъси",
-            "tv shows": "Сериали",
-            "handheld": "Мобилни / Преносими",
-            "hd - movies": "HD - Филми",
-            "hd - tv shows": "HD - Сериали",
-            "3d": "3D Филми",
-            "cam/ts": "Кино записи (CAM/TS)",
-            "uhd/4k - movies": "4K UHD - Филми",
-            "uhd/4k - tv shows": "4K UHD - Сериали",
-            "windows": "Windows",
-            "mac": "Mac",
-            "unix": "UNIX / Linux",
-            "ios (ipad/iphone)": "iOS (iPad/iPhone)",
-            "android": "Android",
-            "other os": "Други ОС",
-            "pc": "PC Игри",
-            "psx": "PlayStation (PSx)",
-            "xbox360": "Xbox 360",
-            "wii": "Nintendo Wii",
-            "pictures": "Снимки",
-            "e-books": "Е-книги",
-            "comics": "Комикси",
-            "covers": "Обложки",
-            "physibles": "3D Модели (Physibles)"
-        };
+    const catDictBG = {
+        "total top100": "Общ Топ 100",
+        "audio": "Аудио",
+        "video": "Видео",
+        "applications": "Приложения",
+        "games": "Игри",
+        "porn": "Порно",
+        "other": "Други",
+        "music": "Музика",
+        "audio books": "Аудиокниги",
+        "sound clips": "Звукови клипове",
+        "flac": "FLAC (Без загуба)",
+        "movies": "Филми",
+        "movies dvdr": "Филми DVDR",
+        "music videos": "Музикални клипове",
+        "movie clips": "Филмови откъси",
+        "tv shows": "Сериали",
+        "handheld": "Мобилни / Преносими",
+        "hd - movies": "HD - Филми",
+        "hd - tv shows": "HD - Сериали",
+        "3d": "3D Филми",
+        "cam/ts": "Кино записи (CAM/TS)",
+        "uhd/4k - movies": "4K UHD - Филми",
+        "uhd/4k - tv shows": "4K UHD - Сериали",
+        "windows": "Windows",
+        "mac": "Mac",
+        "unix": "UNIX / Linux",
+        "ios (ipad/iphone)": "iOS (iPad/iPhone)",
+        "android": "Android",
+        "other os": "Други ОС",
+        "pc": "PC Игри",
+        "psx": "PlayStation (PSx)",
+        "xbox360": "Xbox 360",
+        "wii": "Nintendo Wii",
+        "pictures": "Снимки",
+        "e-books": "Е-книги",
+        "comics": "Комикси",
+        "covers": "Обложки",
+        "physibles": "3D Модели (Physibles)"
+    };
 
-        const trCat = (raw, isBG) => {
-            if (!isBG) return raw;
-            return catDictBG[raw.trim().toLowerCase()] || raw;
-        };
+    const isBG = getStylusLang() === 'BG';
 
-        const groups = [];
-        document.querySelectorAll('.category_list dt').forEach(dt => {
-            const mainA = dt.querySelector('a:first-of-type');
-            if (!mainA) return;
-            const href = mainA.getAttribute('href') || '';
-            // Поддържа и top100:200 (в top.php), и category:200 / cat=200 (в browse.php)
-            const codeMatch = href.match(/(?:top100|category|cat)[:=](\w+)/i);
-            const code = codeMatch ? codeMatch[1] : 'all';
-            const link48 = dt.querySelector('a[href*="48h"]')?.getAttribute('href') || '';
+    const trCat = (raw) => {
+        if (!isBG) return raw;
+        return catDictBG[raw.trim().toLowerCase()] || raw;
+    };
 
-            const items = [];
-            const dd = dt.parentElement.querySelector('dd');
-            if (dd) {
-                const links = Array.from(dd.querySelectorAll('a'));
-                for (let i = 0; i < links.length; i++) {
-                    const a = links[i];
-                    if (a.href.includes('48h')) continue;
-                    const nextA = links[i + 1];
-                    const sub48 = (nextA && nextA.href.includes('48h')) ? nextA.href : '';
-                    items.push({ rawName: a.textContent.trim(), href: a.href, href48: sub48 });
-                }
+    const groups = [];
+    document.querySelectorAll('.category_list dt').forEach(dt => {
+        const mainA = dt.querySelector('a:first-of-type');
+        if (!mainA) return;
+        const href = mainA.getAttribute('href') || '';
+        const codeMatch = href.match(/(?:top100|category|cat)[:=](\w+)/i);
+        const code = codeMatch ? codeMatch[1] : 'all';
+        const link48 = dt.querySelector('a[href*="48h"]')?.getAttribute('href') || '';
+
+        const items = [];
+        const dd = dt.parentElement.querySelector('dd');
+        if (dd) {
+            const links = Array.from(dd.querySelectorAll('a'));
+            for (let i = 0; i < links.length; i++) {
+                const a = links[i];
+                if (a.href.includes('48h')) continue;
+                const nextA = links[i + 1];
+                const sub48 = (nextA && nextA.href.includes('48h')) ? nextA.href : '';
+                items.push({ rawName: a.textContent.trim(), href: a.href, href48: sub48 });
             }
+        }
 
-            groups.push({
-                code,
-                icon: icons[code] || '⭐',
-                rawTitle: mainA.textContent.trim(),
-                href: mainA.href,
-                href48: link48,
-                items
-            });
+        groups.push({
+            code,
+            icon: icons[code] || '⭐',
+            rawTitle: mainA.textContent.trim(),
+            href: mainA.href,
+            href48: link48,
+            items
         });
+    });
 
-        if (!groups.length) return;
+    if (!groups.length) return;
 
-        const deck = document.createElement('div');
-        deck.id = 'tpb-top100-deck';
+    const deck = document.createElement('div');
+    deck.id = 'tpb-top100-deck';
 
-        let activeIdx = groups.findIndex(g => g.code === '200');
-        if (activeIdx < 0) activeIdx = 0;
+    let activeIdx = groups.findIndex(g => g.code === '200');
+    if (activeIdx < 0) activeIdx = 0;
 
-        deck.innerHTML = `
-            <div class="tpb-deck-tabs">
-                ${groups.map((g, idx) => `
-                    <button type="button" class="tpb-deck-tab ${idx === activeIdx ? 'active' : ''}" data-idx="${idx}">
-                        <span class="tpb-tab-ico">${g.icon}</span>
-                        <span class="tpb-tab-txt"></span>
-                    </button>
-                `).join('')}
-            </div>
-            <div class="tpb-deck-stage"></div>
-        `;
+    deck.innerHTML = `
+        <div class="tpb-deck-tabs">
+            ${groups.map((g, idx) => `
+                <button type="button" class="tpb-deck-tab ${idx === activeIdx ? 'active' : ''}" data-idx="${idx}">
+                    <span class="tpb-tab-ico">${g.icon}</span>
+                    <span class="tpb-tab-txt">${trCat(g.rawTitle)}</span>
+                </button>
+            `).join('')}
+        </div>
+        <div class="tpb-deck-stage"></div>
+    `;
 
-        const stage = deck.querySelector('.tpb-deck-stage');
+    const stage = deck.querySelector('.tpb-deck-stage');
 
-        function renderStage(idx) {
-            activeIdx = idx;
-            const isBG = getStylusLang() === 'BG';
-            const g = groups[idx];
-            if (!g) return;
+    function renderStage(idx) {
+        activeIdx = idx;
+        const g = groups[idx];
+        if (!g) return;
 
-            deck.querySelectorAll('.tpb-deck-tab').forEach((btn, i) => {
-                btn.querySelector('.tpb-tab-txt').textContent = trCat(groups[i].rawTitle, isBG);
-            });
+        const titleTranslated = trCat(g.rawTitle);
 
-            const titleTranslated = trCat(g.rawTitle, isBG);
-
-            const cardsHtml = g.items.length
-                ? g.items.map(item => `
-                    <div class="tpb-sub-tile">
-                        <a class="tpb-sub-main" href="${item.href}">${trCat(item.rawName, isBG)}</a>
-                        ${item.href48 ? `<a class="tpb-sub-48" href="${item.href48}">48h</a>` : ''}
-                    </div>
-                `).join('')
-                : `<div class="tpb-sub-tile hero">
-                        <a class="tpb-sub-main" href="${g.href}">🏆 ${titleTranslated} — ${isBG ? 'Отвори категорията' : 'Open Category'}</a>
-                        ${g.href48 ? `<a class="tpb-sub-48" href="${g.href48}">48h</a>` : ''}
-                   </div>`;
-
-            stage.innerHTML = `
-                <div class="tpb-stage-head">
-                    <a class="tpb-stage-all" href="${g.href}">${g.icon} ${isBG ? 'Всички в' : 'All in'} ${titleTranslated} →</a>
-                    ${g.href48 ? `<a class="tpb-stage-48" href="${g.href48}">⚡ ${isBG ? 'Последни 48 часа' : 'Last 48h'}</a>` : ''}
+        const cardsHtml = g.items.length
+            ? g.items.map(item => `
+                <div class="tpb-sub-tile">
+                    <a class="tpb-sub-main" href="${item.href}">${trCat(item.rawName)}</a>
+                    ${item.href48 ? `<a class="tpb-sub-48" href="${item.href48}">48h</a>` : ''}
                 </div>
-                <div class="tpb-stage-grid">${cardsHtml}</div>
-            `;
-        }
+            `).join('')
+            : `<div class="tpb-sub-tile hero">
+                    <a class="tpb-sub-main" href="${g.href}">🏆 ${titleTranslated} — ${isBG ? 'Отвори категорията' : 'Open Category'}</a>
+                    ${g.href48 ? `<a class="tpb-sub-48" href="${g.href48}">48h</a>` : ''}
+               </div>`;
 
-        deck.querySelectorAll('.tpb-deck-tab').forEach(btn => {
-            btn.addEventListener('click', () => {
-                deck.querySelectorAll('.tpb-deck-tab').forEach(b => {
-                    if (b.classList.contains('active') || b === btn) {
-                        b.classList.add('tpb-touched');
-                    }
-                    b.classList.remove('active');
-                });
-                btn.classList.add('active');
-                renderStage(parseInt(btn.dataset.idx, 10));
-            });
-        });
-
-        renderStage(activeIdx);
-
-        let lastLang = getStylusLang();
-        setInterval(() => {
-            const curLang = getStylusLang();
-            if (curLang !== lastLang) {
-                lastLang = curLang;
-                renderStage(activeIdx);
-            }
-        }, 700);
-
-        const browseWrap = document.querySelector('div.browse');
-        if (browseWrap) {
-            browseWrap.parentElement.insertBefore(deck, browseWrap);
-        }
+        stage.innerHTML = `
+            <div class="tpb-stage-head">
+                <a class="tpb-stage-all" href="${g.href}">${g.icon} ${isBG ? 'Всички в' : 'All in'} ${titleTranslated} →</a>
+                ${g.href48 ? `<a class="tpb-stage-48" href="${g.href48}">⚡ ${isBG ? 'Последни 48 часа' : 'Last 48h'}</a>` : ''}
+            </div>
+            <div class="tpb-stage-grid">${cardsHtml}</div>
+        `;
     }
 
-    initTop100Deck();
-    setTimeout(initTop100Deck, 400);
+    deck.querySelectorAll('.tpb-deck-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+            deck.querySelectorAll('.tpb-deck-tab').forEach(b => {
+                if (b.classList.contains('active') || b === btn) {
+                    b.classList.add('tpb-touched');
+                }
+                b.classList.remove('active');
+            });
+            btn.classList.add('active');
+            renderStage(parseInt(btn.dataset.idx, 10));
+        });
+    });
+
+    renderStage(activeIdx);
+
+    const browseWrap = document.querySelector('div.browse');
+    if (browseWrap) {
+        browseWrap.parentElement.insertBefore(deck, browseWrap);
+    }
+}
+
+initTop100Deck();
+setTimeout(initTop100Deck, 400);
 
 /* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
 
@@ -2788,6 +3013,10 @@ function initTop100Deck() {
             return total;
         }
 
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
         function renderNode(node, isRoot = false) {
             const container = document.createElement('div');
             if (!isRoot) container.className = 'tpb-tree-folder';
@@ -2799,26 +3028,26 @@ function initTop100Deck() {
 
                 const titleEl = document.createElement('div');
                 titleEl.className = 'tpb-tree-folder-title';
-                titleEl.innerHTML = `<span class="tpb-tree-arrow">📁</span> <span class="tpb-tree-fname">${sub.name}</span> <span class="tpb-tree-fcount">(${total})</span>`;
-                titleEl.addEventListener('click', () => {
-                    const collapsed = folderEl.classList.toggle('tpb-tree-collapsed');
-                    titleEl.querySelector('.tpb-tree-arrow').textContent = collapsed ? '📁' : '📂';
-                });
+                titleEl.innerHTML = `<span class="tpb-tree-arrow">📁</span> <span class="tpb-tree-fname">${escapeHtml(sub.name)}</span> <span class="tpb-tree-fcount">(${total})</span>`;
 
-                const childrenEl = renderNode(sub, false);
-                childrenEl.classList.add('tpb-tree-children');
+                const childrenWrap = document.createElement('div');
+                childrenWrap.className = 'tpb-tree-children';
 
+                const childrenInner = renderNode(sub, false);
+                childrenInner.classList.add('tpb-tree-children-inner');
+
+                childrenWrap.appendChild(childrenInner);
                 folderEl.appendChild(titleEl);
-                folderEl.appendChild(childrenEl);
+                folderEl.appendChild(childrenWrap);
                 container.appendChild(folderEl);
             });
 
             node.files.forEach(file => {
                 const fileEl = document.createElement('div');
                 fileEl.className = 'tpb-tree-file';
-                fileEl.dataset.name = file.name.toLowerCase();
+                fileEl.dataset.rawName = file.name;
                 fileEl.innerHTML = `
-                    <span class="tpb-tree-file-left">${getFileIcon(file.name)} <span>${file.name}</span></span>
+                    <span class="tpb-tree-file-left">${getFileIcon(file.name)} <span class="tpb-tree-label">${escapeHtml(file.name)}</span></span>
                     <span class="tpb-tree-size">${file.size}</span>
                 `;
                 container.appendChild(fileEl);
@@ -2831,49 +3060,71 @@ function initTop100Deck() {
         const wrap = document.createElement('div');
         wrap.id = 'tpb-tree-wrap';
 
-        const nfoCard = document.querySelector('#nfo, .nfo, .description-box, pre')?.closest('div') || fileListEl.previousElementSibling;
-        if (nfoCard && nfoCard.offsetWidth > 300) {
-            wrap.style.maxWidth = nfoCard.offsetWidth + 'px';
-        }
-
         wrap.innerHTML = `
             <div id="tpb-tree-header">
                 <div class="tpb-tree-title">🗂️ ${isBg ? `Файлова структура (${files.length})` : `File Structure (${files.length})`}</div>
                 <div class="tpb-tree-controls">
-                    <button type="button" id="tpb-tree-toggle-all">${isBg ? 'Разгъни' : 'Expand'}</button>
+                    <div id="tpb-nm-toggle-wrap" title="${isBg ? 'Разгъни папките' : 'Expand folders'}">
+                        <div class="tpb-nm-container">
+                            <label class="switch">
+                                <input class="togglesw" type="checkbox" id="tpb-tree-cb">
+                                <div class="indicator left"></div>
+                                <div class="indicator right"></div>
+                                <div class="button"></div>
+                            </label>
+                        </div>
+                    </div>
                     <input type="text" id="tpb-tree-search" placeholder="${isBg ? '🔍 Търси файл...' : '🔍 Search file...'}">
                 </div>
             </div>
         `;
         wrap.appendChild(renderNode(root, true));
 
-        fileListEl.style.display = 'none';
+        fileListEl.style.setProperty('display', 'none', 'important');
         fileListEl.parentNode.insertBefore(wrap, fileListEl);
 
-        let allExpanded = false;
-        const toggleAllBtn = wrap.querySelector('#tpb-tree-toggle-all');
+        const toggleWrap = wrap.querySelector('#tpb-nm-toggle-wrap');
+        const toggleCb = wrap.querySelector('#tpb-tree-cb');
         const folderBoxes = wrap.querySelectorAll('.tpb-tree-folder-box');
-        if (!folderBoxes.length) toggleAllBtn.style.display = 'none';
+        if (!folderBoxes.length) toggleWrap.style.setProperty('display', 'none', 'important');
 
-        toggleAllBtn.addEventListener('click', () => {
-            allExpanded = !allExpanded;
+        toggleCb.addEventListener('change', () => {
+            const allExpanded = toggleCb.checked;
+            toggleWrap.title = allExpanded
+                ? (isBg ? 'Сгъни папките' : 'Collapse folders')
+                : (isBg ? 'Разгъни папките' : 'Expand folders');
+
             folderBoxes.forEach(box => {
                 box.classList.toggle('tpb-tree-collapsed', !allExpanded);
                 const arrow = box.querySelector('.tpb-tree-arrow');
                 if (arrow) arrow.textContent = allExpanded ? '📂' : '📁';
             });
-            toggleAllBtn.textContent = allExpanded
-                ? (isBg ? 'Сгъни' : 'Collapse')
-                : (isBg ? 'Разгъни' : 'Expand');
         });
 
         wrap.querySelector('#tpb-tree-search').addEventListener('input', (e) => {
-            const q = e.target.value.trim().toLowerCase();
-            if (q) {
-                folderBoxes.forEach(box => box.classList.remove('tpb-tree-collapsed'));
-            }
+            const rawQuery = e.target.value.trim();
+            const q = rawQuery.toLowerCase();
+
             wrap.querySelectorAll('.tpb-tree-file').forEach(el => {
-                el.style.display = !q || el.dataset.name.includes(q) ? 'flex' : 'none';
+                const origName = el.dataset.rawName;
+                const labelEl = el.querySelector('.tpb-tree-label');
+
+                if (!q) {
+                    el.style.removeProperty('display');
+                    labelEl.innerHTML = escapeHtml(origName);
+                    return;
+                }
+
+                const idx = origName.toLowerCase().indexOf(q);
+                if (idx > -1) {
+                    el.style.removeProperty('display');
+                    const before = escapeHtml(origName.slice(0, idx));
+                    const match = escapeHtml(origName.slice(idx, idx + rawQuery.length));
+                    const after = escapeHtml(origName.slice(idx + rawQuery.length));
+                    labelEl.innerHTML = `${before}<mark class="tpb-tree-hl">${match}</mark>${after}`;
+                } else {
+                    el.style.setProperty('display', 'none', 'important');
+                }
             });
         });
     }
@@ -2881,6 +3132,282 @@ function initTop100Deck() {
     buildTree();
     setTimeout(buildTree, 600);
 })();
+
+/* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
+
+function initKubiMagnetButton() {
+        const btn = document.querySelector('a[href^="magnet:"]');
+        if (!btn || btn.querySelector('.outline')) return;
+
+        const cssLang = getComputedStyle(document.documentElement)
+            .getPropertyValue('--tpb-lang').replace(/['"]/g, '').trim().toUpperCase();
+        const isBg = cssLang === 'BG' || (cssLang !== 'EN' && document.body.innerText.includes('Описание'));
+
+        const defaultText = isBg ? 'Свали този торент' : 'Get this torrent';
+        const sentText = isBg ? 'Благодаря!' : 'Holly Thanks!';
+
+        function makeSpans(str, startIdx = 0) {
+            return str.split('').map((ch, idx) => {
+                const i = startIdx + idx;
+                if (ch === ' ') return `<span style="--i:${i}; width: 5px;">&nbsp;</span>`;
+                return `<span style="--i:${i}">${ch}</span>`;
+            }).join('');
+        }
+
+        const svgNs = 'http://' + 'www.w3.org/2000/svg';
+
+        btn.setAttribute('tabindex', '0');
+        btn.removeAttribute('target');
+        btn.classList.add('kubi-btn');
+
+        btn.innerHTML = `
+            <div class="outline"></div>
+            <div class="state state--default">
+                <div class="icon">
+                    <svg xmlns="${svgNs}" fill="none" viewBox="0 0 24 24" height="1.2em" width="1.2em">
+                        <path fill="currentColor" d="M14.2199 21.63C13.0399 21.63 11.3699 20.8 10.0499 16.83L9.32988 14.67L7.16988 13.95C3.20988 12.63 2.37988 10.96 2.37988 9.78001C2.37988 8.61001 3.20988 6.93001 7.16988 5.60001L15.6599 2.77001C17.7799 2.06001 19.5499 2.27001 20.6399 3.35001C21.7299 4.43001 21.9399 6.21001 21.2299 8.33001L18.3999 16.82C17.0699 20.8 15.3999 21.63 14.2199 21.63ZM7.63988 7.03001C4.85988 7.96001 3.86988 9.06001 3.86988 9.78001C3.86988 10.5 4.85988 11.6 7.63988 12.52L10.1599 13.36C10.3799 13.43 10.5599 13.61 10.6299 13.83L11.4699 16.35C12.3899 19.13 13.4999 20.12 14.2199 20.12C14.9399 20.12 16.0399 19.13 16.9699 16.35L19.7999 7.86001C20.3099 6.32001 20.2199 5.06001 19.5699 4.41001C18.9199 3.76001 17.6599 3.68001 16.1299 4.19001L7.63988 7.03001Z"></path>
+                        <path fill="currentColor" d="M10.11 14.4C9.92005 14.4 9.73005 14.33 9.58005 14.18C9.29005 13.89 9.29005 13.41 9.58005 13.12L13.16 9.53C13.45 9.24 13.93 9.24 14.22 9.53C14.51 9.82 14.51 10.3 14.22 10.59L10.64 14.18C10.5 14.33 10.3 14.4 10.11 14.4Z"></path>
+                    </svg>
+                </div>
+                <p>${makeSpans(defaultText, 0)}</p>
+            </div>
+            <div class="state state--sent">
+                <div class="icon">
+                    <svg stroke="currentColor" stroke-width="0.5px" width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none" xmlns="${svgNs}">
+                        <path d="M12 22.75C6.07 22.75 1.25 17.93 1.25 12C1.25 6.07 6.07 1.25 12 1.25C17.93 1.25 22.75 6.07 22.75 12C22.75 17.93 17.93 22.75 12 22.75ZM12 2.75C6.9 2.75 2.75 6.9 2.75 12C2.75 17.1 6.9 21.25 12 21.25C17.1 21.25 21.25 17.1 21.25 12C21.25 6.9 17.1 2.75 12 2.75Z" fill="currentColor"></path>
+                        <path d="M10.5795 15.5801C10.3795 15.5801 10.1895 15.5001 10.0495 15.3601L7.21945 12.5301C6.92945 12.2401 6.92945 11.7601 7.21945 11.4701C7.50945 11.1801 7.98945 11.1801 8.27945 11.4701L10.5795 13.7701L15.7195 8.6301C16.0095 8.3401 16.4895 8.3401 16.7795 8.6301C17.0695 8.9201 17.0695 9.4001 16.7795 9.6901L11.1095 15.3601C10.9695 15.5001 10.7795 15.5801 10.5795 15.5801Z" fill="currentColor"></path>
+                    </svg>
+                </div>
+                <p>${makeSpans(sentText, 2)}</p>
+            </div>
+        `;
+
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const magnetUrl = btn.href;
+            btn.focus();
+
+            setTimeout(() => {
+                window.location.href = magnetUrl;
+            }, 1900);
+
+            setTimeout(() => {
+                btn.blur();
+            }, 3500);
+        });
+    }
+
+    initKubiMagnetButton();
+    setTimeout(initKubiMagnetButton, 500);
+
+/* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
+
+function initQuickPreviewCard() {
+        if (document.getElementById('tpb-quick-preview')) return;
+
+        const card = document.createElement('div');
+        card.id = 'tpb-quick-preview';
+        document.body.appendChild(card);
+
+        let hoverTimer = null;
+
+        const hwProfile = (() => {
+            const cores = navigator.hardwareConcurrency || 4;
+            const ram = navigator.deviceMemory || 4;
+            let gpu = '';
+
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                if (gl) {
+                    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+                    gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+                }
+            } catch {}
+
+            const gpuUpper = (gpu || '').toUpperCase();
+            const isHighEndGPU = /(RTX\s*\d{3}|RX\s*\d{3}|APPLE M\s*(PRO|MAX|ULTRA))/i.test(gpuUpper);
+            const isDiscreteGPU = /(RTX|GTX|RADEON RX|RADEON PRO|ARC A\d|APPLE M[1-9]|QUADRO)/i.test(gpuUpper);
+            const isModernIGPU = /(IRIS XE|RADEON GRAPHICS|UHD GRAPHICS 7|VEGA)/i.test(gpuUpper);
+
+            let powerScore = 40;
+            if (cores >= 20) powerScore += 45;
+            else if (cores >= 12) powerScore += 32;
+            else if (cores >= 8) powerScore += 22;
+            else if (cores >= 6) powerScore += 12;
+            else if (cores <= 2) powerScore -= 15;
+
+            if (ram >= 8) powerScore += 15;
+            else if (ram <= 2) powerScore -= 12;
+
+            if (isHighEndGPU) powerScore += 50;
+            else if (isDiscreteGPU) powerScore += 32;
+            else if (isModernIGPU) powerScore += 12;
+            else if (/INTEL.*HD|SOFTWARE|SWIFTSHADER|LLVMPIPE/i.test(gpuUpper)) powerScore -= 15;
+
+            return {
+                cores,
+                ram,
+                gpu: gpu || 'Standard GPU',
+                powerScore: Math.max(25, Math.min(150, powerScore))
+            };
+        })();
+
+        function isPreviewEnabled() {
+            const val = getComputedStyle(document.documentElement)
+                .getPropertyValue('--tpb-preview')
+                .replace(/['"]/g, '')
+                .trim();
+            return val === '1';
+        }
+
+        function getLang() {
+            const val = getComputedStyle(document.documentElement)
+                .getPropertyValue('--tpb-lang')
+                .replace(/['"]/g, '')
+                .trim();
+            return val === 'BG' ? 'BG' : 'EN';
+        }
+
+        function parseToGiB(sizeText) {
+            const match = sizeText.replace(/\u00a0/g, ' ').match(/([\d.,]+)\s*(KiB|MiB|GiB|TiB|KB|MB|GB|TB)/i);
+            if (!match) return 0;
+
+            const num = parseFloat(match[1].replace(',', '.'));
+            const unit = match[2].toUpperCase();
+
+            if (unit.startsWith('T')) return num * 1024;
+            if (unit.startsWith('G')) return num;
+            if (unit.startsWith('M')) return num / 1024;
+            if (unit.startsWith('K')) return num / (1024 * 1024);
+            return 0;
+        }
+
+        function evaluateHardwareLoad(title, sizeText, categoryText, isBG) {
+            const upper = title.toUpperCase();
+            const catUpper = (categoryText || '').toUpperCase();
+            const gib = parseToGiB(sizeText);
+
+            const isVideo = /VIDEO|MOVIE|TV|PORN|ФИЛМ|СЕРИАЛ|ВИДЕО|4K|HD/.test(catUpper);
+
+            if (!isVideo) {
+                return {
+                    hasMeter: false,
+                    pct: 0,
+                    tierClass: 'no-meter',
+                    label: categoryText || (isBG ? 'Файл' : 'File')
+                };
+            }
+
+            let fileDemand = 12;
+            if (/8K|4320P/.test(upper)) fileDemand += 55;
+            else if (/2160P|4K|UHD/.test(upper)) fileDemand += 28;
+            else if (/1080P/.test(upper)) fileDemand += 10;
+
+            if (/REMUX/.test(upper)) fileDemand += 20;
+            if (/HEVC|H\.?265|X265|AV1/.test(upper)) fileDemand += 12;
+            if (/\bHDR\b|HDR10|DOLBY\.?VISION|\bDV\b|10BIT/.test(upper)) fileDemand += 6;
+
+            fileDemand += Math.min(45, gib * 0.55);
+
+            const loadPct = Math.max(18, Math.min(96, Math.round((fileDemand / hwProfile.powerScore) * 58)));
+
+            if (loadPct >= 72) {
+                return {
+                    hasMeter: true,
+                    pct: loadPct,
+                    tierClass: 'load-high',
+                    label: isBG ? `🔥 Тежък за GPU/CPU (${loadPct}%)` : `🔥 Heavy Playback (${loadPct}%)`
+                };
+            }
+            if (loadPct >= 45) {
+                return {
+                    hasMeter: true,
+                    pct: loadPct,
+                    tierClass: 'load-mid',
+                    label: isBG ? `⚡ Средно натоварване (${loadPct}%)` : `⚡ Moderate Playback (${loadPct}%)`
+                };
+            }
+            return {
+                hasMeter: true,
+                pct: loadPct,
+                tierClass: 'load-low',
+                label: isBG ? `✅ Лесен за възпроизвеждане (${loadPct}%)` : `✅ Smooth Playback (${loadPct}%)`
+            };
+        }
+
+        function positionCard(e) {
+            const pad = 18;
+            const rect = card.getBoundingClientRect();
+            const w = rect.width || 430;
+            const h = rect.height || 110;
+
+            let left = e.clientX + pad;
+            let top = e.clientY + pad;
+
+            if (left + w > window.innerWidth - 12) left = e.clientX - w - pad;
+            if (top + h > window.innerHeight - 12) top = Math.max(12, window.innerHeight - h - 12);
+
+            card.style.left = `${left}px`;
+            card.style.top = `${top}px`;
+        }
+
+        document.addEventListener('mouseover', (e) => {
+            if (!isPreviewEnabled()) return;
+            const link = e.target.closest('#torrents li.list-entry .item-title a, #torrents li.list-entry a[href*="description.php"]');
+            if (!link) return;
+
+            clearTimeout(hoverTimer);
+
+            const row = link.closest('li.list-entry');
+            const title = link.textContent.trim();
+            const category = row?.querySelector('.item-type')?.textContent.trim() || '';
+            const sizeCell = row?.querySelector('.item-size');
+            const size = sizeCell?.dataset.origSize || sizeCell?.textContent.trim() || '';
+            const isBG = getLang() === 'BG';
+
+            const hwEval = evaluateHardwareLoad(title, size, category, isBG);
+
+            const meta = [
+                size,
+                hwEval.label
+            ].filter(Boolean);
+
+            hoverTimer = setTimeout(() => {
+                if (!isPreviewEnabled()) return;
+                positionCard(e);
+
+                card.classList.remove('load-low', 'load-mid', 'load-high', 'no-meter');
+                card.classList.add(hwEval.tierClass);
+                if (hwEval.hasMeter) {
+                    card.style.setProperty('--qp-load', `${hwEval.pct}%`);
+                }
+
+                const badgesHtml = meta.map((m, idx) =>
+                    `<span class="qp-badge ${idx === 0 ? 'accent' : ''}" data-text="${m}">${m}</span>`
+                ).join('');
+
+                card.innerHTML = `
+                    <div class="qp-title">${title}</div>
+                    <div class="qp-badges">${badgesHtml}</div>
+                `;
+                card.classList.add('visible');
+            }, 220);
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (card.classList.contains('visible')) positionCard(e);
+        }, { passive: true });
+
+        document.addEventListener('mouseout', (e) => {
+            const link = e.target.closest('#torrents li.list-entry .item-title a, #torrents li.list-entry a[href*="description.php"]');
+            if (!link) return;
+            clearTimeout(hoverTimer);
+            card.classList.remove('visible');
+        });
+    }
+
+initQuickPreviewCard();
 
 /* ------------------------------------------------------------------------------𝗘𝗡𝗗---------------------------------------------------------------------------------------- */
 
